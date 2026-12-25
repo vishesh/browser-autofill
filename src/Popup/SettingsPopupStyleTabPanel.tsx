@@ -1,6 +1,6 @@
 import { Box, FormControl, FormGroup, FormLabel, List, ListItem } from '@mui/material';
 import React, { useEffect, useState } from 'react';
-import SplitButton from './SplitButton';
+import PreferenceSelect from './PreferenceSelect';
 import { FontSize, LightOrDarkAppearance, Spacing } from '../Contexts/CustomStyleContext';
 import { useCustomStyle } from '../Contexts/CustomStyleContext';
 import { SettingsStore } from '../Settings/SettingsStore';
@@ -15,7 +15,7 @@ function SettingsPopupStyleTabPanel(props: Props) {
   const { value, index } = props;
 
   const [t] = useTranslation('global');
-  const { toggleDarkMode, switchToSystemMode, setFontSize, setSpacing, fontSize } = useCustomStyle();
+  const { toggleDarkMode, switchToSystemMode, setFontSize, setSpacing } = useCustomStyle();
   const [selectedAppearance, setSelectedAppearance] = useState(LightOrDarkAppearance.dark);
   const [selectedFontSize, setSelectedFontSize] = useState(FontSize.medium);
   const [selectedSpacing, setSelectedSpacing] = useState(Spacing.medium);
@@ -73,13 +73,13 @@ function SettingsPopupStyleTabPanel(props: Props) {
   return (
     <TabPanel value={value} index={index}>
       <FormGroup>
-        <List sx={{ width: `${[FontSize.large, FontSize.xl].includes(fontSize) ? '390px' : '290px'}` }}>
+        <List sx={{ width: '100%' }}>
           <FormGroup>
             <ListItem>
-              <Box sx={{ width: '350px', textAlign: 'center', p: 0 }}>
+              <Box sx={{ width: '100%', textAlign: 'center', p: 0 }}>
                 <FormControl sx={{ alignItems: 'center' }}>
                   <FormLabel sx={{ pb: 1 }}>{t('settings-popup-component.appearance')}</FormLabel>
-                  <SplitButton
+                  <PreferenceSelect label={t('settings-popup-component.appearance')}
                     onOptionChange={handleChangeAppearance}
                     options={[
                       { title: t('settings-popup-component.appearance-dark'), value: LightOrDarkAppearance.dark },
@@ -92,10 +92,10 @@ function SettingsPopupStyleTabPanel(props: Props) {
               </Box>
             </ListItem>
             <ListItem>
-              <Box sx={{ width: '350px', textAlign: 'center', p: 0 }}>
+              <Box sx={{ width: '100%', textAlign: 'center', p: 0 }}>
                 <FormControl sx={{ alignItems: 'center' }}>
                   <FormLabel sx={{ pb: 1 }}>{t('settings-popup-component.font-size')}</FormLabel>
-                  <SplitButton
+                  <PreferenceSelect label={t('settings-popup-component.font-size')}
                     onOptionChange={handleChangeFontSize}
                     options={[
                       { title: t('settings-popup-component.style-small'), value: FontSize.small },
@@ -109,10 +109,10 @@ function SettingsPopupStyleTabPanel(props: Props) {
               </Box>
             </ListItem>
             <ListItem>
-              <Box sx={{ width: '350px', textAlign: 'center', p: 0 }}>
+              <Box sx={{ width: '100%', textAlign: 'center', p: 0 }}>
                 <FormControl sx={{ alignItems: 'center' }}>
                   <FormLabel sx={{ pb: 1 }}>{t('settings-popup-component.spacing')}</FormLabel>
-                  <SplitButton
+                  <PreferenceSelect label={t('settings-popup-component.spacing')}
                     onOptionChange={handleChangeSpacing}
                     options={[
                       { title: t('settings-popup-component.style-small'), value: Spacing.small },
@@ -135,7 +135,7 @@ function TabPanel(props: { children?: React.ReactNode; index: number; value: num
   const { children, value, index, ...other } = props;
 
   return (
-    <div role="tabpanel" hidden={value !== index} id={`vertical-tabpanel-${index}`} aria-labelledby={`vertical-tab-${index}`} {...other}>
+    <div role="region" hidden={value !== index} id={`vertical-tabpanel-${index}`} aria-labelledby="settings-section-label" {...other}>
       {value === index && <Box sx={{ p: 1 }}>{children}</Box>}
     </div>
   );

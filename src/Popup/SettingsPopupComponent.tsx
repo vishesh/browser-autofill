@@ -1,87 +1,51 @@
-import { Box, Divider, List, ListSubheader, Tab, Tabs, Typography } from '@mui/material';
-import React, { useState } from 'react';
-
-import { useCustomStyle } from '../Contexts/CustomStyleContext';
+import { Box, NativeSelect, Typography } from '@mui/material';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import SettingsPopupStyleTabPanel from './SettingsPopupStyleTabPanel';
 import SettingsPopupGeneralTabPanel from './SettingsPopupGeneralTabPanel';
 import SettingsPopupFillTabPanel from './SettingsPopupFillTabPanel';
 import SettingsPopupInlineMenuTabPanel from './SettingsPopupInlineMenuTabPanel';
 
-function SettingsPopupComponent() {
-  const { sizeHandler } = useCustomStyle();
-  const [loading, setLoading] = useState(false);
+export default function SettingsPopupComponent() {
   const [t] = useTranslation('global');
+  const [section, setSection] = React.useState(0);
 
   return (
-    <Box>
-      <List
-        subheader={
-          <ListSubheader component="div" id="nested-list-subheader" sx={{ textAlign: 'center' }}>
-            <Box sx={{ p: 1.5 }}>
-              <Box sx={{ lineHeight: 1.1 }}>
-                {t('settings-popup-component.title')}
-
-                <br />
-
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  sx={{
-                    textOverflow: 'ellipsis',
-                  }}
-                >
-                  {`${t('general.version')} ${process.env.VERSION}`}
-                </Typography>
-              </Box>
-            </Box>
-          </ListSubheader>
-        }
-        sx={{ minWidth: sizeHandler.getSettingsPopupListMinWidth(), minHeight: '150px' }}
+    <Box sx={{ width: '20rem', bgcolor: 'background.paper' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: '8px', py: '4px', borderBottom: 1, borderColor: 'divider' }}>
+        <Typography id="settings-section-label" component="label" htmlFor="settings-section" variant="body2">
+          {t('settings-popup-component.title')}
+        </Typography>
+        <NativeSelect
+          value={section}
+          onChange={(event) => setSection(Number(event.target.value))}
+          inputProps={{ id: 'settings-section' }}
+          sx={{ flex: 1, minWidth: 0 }}
+        >
+          {[1, 2, 3, 4].map((index) => (
+            <option key={index} value={index - 1}>
+              {t(`settings-popup-component.title-tab${index}`)}
+            </option>
+          ))}
+        </NativeSelect>
+        <Typography variant="caption" color="text.secondary" title={t('general.version')}>
+          {process.env.VERSION}
+        </Typography>
+      </Box>
+      <Box
+        sx={{
+          maxHeight: '22rem',
+          overflowY: 'auto',
+          overflowWrap: 'anywhere',
+          '& .MuiFormControlLabel-root': { m: 0 },
+          '& .MuiListItem-root': { minWidth: 0 },
+        }}
       >
-        {!loading && <VerticalTabs />}
-      </List>
-      <Divider />
+        <SettingsPopupGeneralTabPanel value={section} index={0} />
+        <SettingsPopupFillTabPanel value={section} index={1} />
+        <SettingsPopupInlineMenuTabPanel value={section} index={2} />
+        <SettingsPopupStyleTabPanel value={section} index={3} />
+      </Box>
     </Box>
   );
 }
-
-interface TabPanelProps {
-  children?: React.ReactNode;
-  index: number;
-  value: number;
-}
-
-function a11yProps(index: number) {
-  return {
-    id: `vertical-tab-${index}`,
-    'aria-controls': `vertical-tabpanel-${index}`,
-  };
-}
-
-function VerticalTabs() {
-  const [t] = useTranslation('global');
-  const [value, setValue] = React.useState(0);
-
-  const handleChange = (_: React.SyntheticEvent, newValue: number) => {
-    setValue(newValue);
-  };
-
-  return (
-    <Box sx={{ flexGrow: 1, bgcolor: 'background.paper', display: 'flex' }}>
-      <Tabs orientation="vertical" variant="scrollable" value={value} onChange={handleChange} aria-label="Settings tabs" sx={{ borderRight: 1, borderColor: 'divider', p: 0 }}>
-        <Tab label={t('settings-popup-component.title-tab1')} {...a11yProps(0)} />
-        <Tab label={t('settings-popup-component.title-tab2')} {...a11yProps(1)} />
-        <Tab label={t('settings-popup-component.title-tab3')} {...a11yProps(2)} />
-        <Tab label={t('settings-popup-component.title-tab4')} {...a11yProps(3)} />
-      </Tabs>
-
-      <SettingsPopupGeneralTabPanel value={value} index={0} />
-      <SettingsPopupFillTabPanel value={value} index={1} />
-      <SettingsPopupInlineMenuTabPanel value={value} index={2} />
-      <SettingsPopupStyleTabPanel value={value} index={3} />
-    </Box>
-  );
-}
-
-export default SettingsPopupComponent;

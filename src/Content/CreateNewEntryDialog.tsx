@@ -38,7 +38,6 @@ import { GetNewEntryDefaultsRequest } from '../Messaging/Protocol/GetNewEntryDef
 import { GeneratePasswordV2Response, PasswordAndStrength } from '../Messaging/Protocol/GeneratePasswordV2Response';
 
 import { GetStatusResponse } from '../Messaging/Protocol/GetStatusResponse';
-import { StrongboxColours } from '../StrongboxColours';
 import browser from 'webextension-polyfill';
 import { UnlockResponse } from '../Messaging/Protocol/UnlockResponse';
 import { AutoFillCredential } from '../Messaging/Protocol/AutoFillCredential';
@@ -345,7 +344,7 @@ export default function CreateNewEntryDialog(props: CreateNewEntryDialogProps) {
       open={open}
       disablePortal
       PaperProps={{
-        style: { borderRadius: 15, zIndex: 2147483640 },
+        style: { borderRadius: 10, zIndex: 2147483640 },
       }}
       sx={{ p: '3px' }}
       fullWidth
@@ -366,7 +365,7 @@ export default function CreateNewEntryDialog(props: CreateNewEntryDialogProps) {
       <DialogTitle align="center" sx={{ pb: 1 }}>
         <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}>
           <Box
-            component="img"
+            component="img" style={{ filter: 'grayscale(1)' }}
             sx={{
               height: 24,
               width: 24,
@@ -401,13 +400,13 @@ export default function CreateNewEntryDialog(props: CreateNewEntryDialogProps) {
             {toastMessage}
           </Alert>
         </Collapse>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <Box display={hasSelectedValidUnlockedDatabase() ? '' : 'none'}>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <Box sx={{ display: 'flex', flexDirection: 'row', gap: '8px', alignItems: 'center' }}>
                 {props.favIconUrl && includeFavIconForNewEntries() ? (
                   <Box
-                    component="img"
+                    component="img" style={{ filter: 'grayscale(1)' }}
                     id="create-new-entry-icon"
                     sx={{
                       height: 32,
@@ -421,7 +420,7 @@ export default function CreateNewEntryDialog(props: CreateNewEntryDialogProps) {
                       height: 32,
                       width: 32,
                     }}
-                    htmlColor={StrongboxColours.niceBlue}
+                    color="action"
                   />
                 )}
                 <TextField
@@ -534,7 +533,7 @@ export default function CreateNewEntryDialog(props: CreateNewEntryDialogProps) {
               <Typography variant="body1">{hasSelectedValidUnlockedDatabase() ? currentlySelectedDatabase()?.nickName : ''}</Typography>
             </AccordionSummary>
             <AccordionDetails>
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: '20px' }} component="form">
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: '12px' }} component="form">
                 <Box
                   sx={{
                     display: 'flex',
@@ -561,7 +560,7 @@ export default function CreateNewEntryDialog(props: CreateNewEntryDialogProps) {
                         databases.map((database, idx) => (
                           <MenuItem value={idx.toString()} key={idx}>
                             <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
-                              {database.locked ? <Lock color="error" /> : <LockOpen />}
+                              {database.locked ? <Lock color="action" /> : <LockOpen />}
                               <Box>{database.locked ? database.nickName + ' (Locked)' : database.nickName}</Box>
                             </div>
                           </MenuItem>

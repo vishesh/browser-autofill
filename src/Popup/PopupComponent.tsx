@@ -4,10 +4,6 @@ import CssBaseline from '@mui/material/CssBaseline';
 import browser from 'webextension-polyfill';
 
 
-import '@fontsource/roboto/300.css';
-import '@fontsource/roboto/400.css';
-import '@fontsource/roboto/500.css';
-import '@fontsource/roboto/700.css';
 
 import CurrentTabCredentialsComponent from './CurrentTabCredentials';
 
@@ -84,8 +80,7 @@ export default function PopupComponent() {
       setLoading(false);
     }
 
-    getCurrentStatus().catch(() => {
-    });
+    getCurrentStatus().catch(() => { setError(true); setLoading(false); });
 
     initScrollbars();
   }, []);
@@ -94,6 +89,7 @@ export default function PopupComponent() {
     const stored = await SettingsStore.getSettings();
 
     if (!stored.showScrollbars) {
+      if (document.getElementById('hide-scrollbar-style')) return;
       const styleElement = document.createElement('style');
 
       const cssRules = `
@@ -142,6 +138,18 @@ export default function PopupComponent() {
         {Utils.isMacintosh() && (
           <Paper elevation={1} square sx={{ boxShadow: 'none', margin: sizeHandler.getPopupComponentMargin() }}>
             <BottomNavigation
+              sx={{
+                minHeight: 40,
+                height: 'auto',
+                p: '4px',
+                gap: '4px',
+                borderTop: '1px solid',
+                borderColor: 'divider',
+                bgcolor: 'action.hover',
+                '& .MuiBottomNavigationAction-root': { minWidth: 0, borderRadius: '5px', py: '3px' },
+                '& .MuiBottomNavigationAction-root.Mui-selected': { bgcolor: 'background.paper', boxShadow: 1 },
+                '& .MuiBottomNavigationAction-label.Mui-selected': { fontSize: '0.75rem' },
+              }}
               showLabels
               value={selectedTab}
               onChange={(_event, newValue) => {
@@ -152,6 +160,7 @@ export default function PopupComponent() {
                 ''
               ) : (
                 <BottomNavigationAction
+                  aria-label={t('current-tab-credentials.title')}
                   label={unlockedCount === 0 ? '' : sizeHandler.getPopupTabTitle(t('current-tab-credentials.title'))}
                   icon={
                     <Tooltip title={sizeHandler.getPopupTabTitle(t('current-tab-credentials.title'), true)} placement="top" arrow>
@@ -161,7 +170,8 @@ export default function PopupComponent() {
                 />
               )}
               <BottomNavigationAction
-                label={sizeHandler.getPopupTabTitle(t('databases-list-popup-component.title'))}
+                aria-label={t('databases-list-popup-component.title')}
+                  label={sizeHandler.getPopupTabTitle(t('databases-list-popup-component.title'))}
                 icon={
                   <Tooltip title={sizeHandler.getPopupTabTitle(t('databases-list-popup-component.title'), true)} placement="top" arrow>
                     <Storage color={selectedTab == Tabs.Databases ? 'primary' : 'disabled'} />
@@ -170,7 +180,8 @@ export default function PopupComponent() {
               />
 
               <BottomNavigationAction
-                label={sizeHandler.getPopupTabTitle(t('settings-popup-component.title'))}
+                aria-label={t('settings-popup-component.title')}
+                  label={sizeHandler.getPopupTabTitle(t('settings-popup-component.title'))}
                 icon={
                   <Tooltip title={sizeHandler.getPopupTabTitle(t('settings-popup-component.title'), true)} placement="top" arrow>
                     <Settings color={selectedTab == Tabs.Settings ? 'primary' : 'disabled'} />

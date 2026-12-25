@@ -28,8 +28,7 @@ function DatabasesListPopupComponent({ showToast }: DatabasesListPopupComponentP
       setLoading(false);
     }
 
-    getCurrentStatus().catch(() => {
-    });
+    getCurrentStatus().catch(() => { setError(true); setLoading(false); });
   }, []);
 
   return (
@@ -39,7 +38,7 @@ function DatabasesListPopupComponent({ showToast }: DatabasesListPopupComponentP
           {t('databases-list-popup-component.title')}
         </ListSubheader>
       }
-      sx={{ minWidth: '400px', minHeight: '100px', mt: 0, pt: 0 }}
+      sx={{ width: 'max-content', minWidth: '16rem', maxWidth: '26rem', minHeight: '100px', mt: 0, pt: 0 }}
     >
       {!loading && databases != undefined ? (
         databases.length ? (
@@ -75,7 +74,7 @@ function DatabasesListPopupComponent({ showToast }: DatabasesListPopupComponentP
           </Box>
         )
       ) : (
-        t('general.loading')
+        t(error ? 'create-new-entry-dialog.could-not-load-databases' : 'general.loading')
       )}
     </List>
   );

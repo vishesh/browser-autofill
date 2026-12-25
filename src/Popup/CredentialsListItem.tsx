@@ -3,14 +3,10 @@ import Typography from '@mui/material/Typography';
 import { AutoFillCredential } from '../Messaging/Protocol/AutoFillCredential';
 import Box from '@mui/system/Box';
 import { Badge } from '@mui/icons-material';
-import { CircularProgress, IconButton, InputAdornment, ListItem, Tooltip } from '@mui/material';
-import * as OTPAuth from 'otpauth';
+import { IconButton } from '@mui/material';
 import { NativeAppApi } from '../Messaging/NativeAppApi';
 import { useTranslation } from 'react-i18next';
-import { useCustomStyle } from '../Contexts/CustomStyleContext';
-import { Settings } from '../Settings/Settings';
 import { BackgroundManager } from '../Background/BackgroundManager';
-import { SettingsStore } from '../Settings/SettingsStore';
 import StarIcon from '@mui/icons-material/Star';
 import ContentPasteGoIcon from '@mui/icons-material/ContentPasteGo';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
@@ -18,62 +14,26 @@ import browser from 'webextension-polyfill';
 
 interface CredentialListItemProps {
   credential: AutoFillCredential;
-  showToast: (message: string) => void;
   onClick: (credential: AutoFillCredential) => void;
-  selected: boolean;
+  showActions: boolean;
 }
 
-export default function CredentialsListItem({ credential, selected, onClick }: CredentialListItemProps) {
-  const [settings, setSettings] = React.useState<Settings>(new Settings());
+export default function CredentialsListItem({ credential, onClick, showActions }: CredentialListItemProps) {
   const [icon, setIcon] = React.useState(credential.icon);
-  const [loadingIcon, setLoadingIcon] = React.useState(true);
-  const [isHovered, setIsHovered] = React.useState(false);
   const [t] = useTranslation('global');
-  const { sizeHandler } = useCustomStyle();
-
   React.useEffect(() => {
-    const getStoredSettings = async () => {
-      const stored = await SettingsStore.getSettings();
-      setSettings(stored);
+    let active = true;
+    setIcon(credential.icon);
+    if (!credential.icon)
+      NativeAppApi.getInstance()
+        .getIcon(credential.databaseId, credential.uuid)
+        .then((response) => {
+          if (active) setIcon(response?.icon ?? '');
+        }).catch(() => { /* Keep the fallback glyph. */ });
+    return () => {
+      active = false;
     };
-
-    getStoredSettings();
-
-    const getIcon = async () => {
-      if (!icon) {
-        const iconResponse = await NativeAppApi.getInstance().getIcon(credential.databaseId, credential.uuid);
-
-        if (iconResponse) {
-          setIcon(iconResponse.icon);
-        }
-      }
-
-      setLoadingIcon(false);
-    };
-
-    getIcon();
-  }, []);
-
-  let currentTotpCode = getCurrentTotpCode();
-
-  if (currentTotpCode.length > 0) {
-    const middle = Math.floor(currentTotpCode.length / 2);
-    if (middle > 0) {
-      currentTotpCode = currentTotpCode.substring(0, middle) + '-' + currentTotpCode.substring(middle);
-    }
-  }
-
-  function getCurrentTotpCode(): string {
-    if (credential.totp.length > 0) {
-      try {
-        const parsedTotp = OTPAuth.URI.parse(credential.totp);
-        return parsedTotp.generate();
-      } catch (error) {
-      }
-    }
-
-    return '';
-  }
+  }, [credential.databaseId, credential.uuid, credential.icon]);
 
   const autofill = async (): Promise<void> => {
     const tab = await BackgroundManager.getCurrentTab();
@@ -94,139 +54,59 @@ export default function CredentialsListItem({ credential, selected, onClick }: C
   };
 
   return (
-    <ListItem
-      sx={{ mb: '3px', mt: '3px', cursor: 'pointer' }}
-      disableGutters
-      disablePadding
-      button
-      selected={!settings.hideCredentialDetailsOnPopup ? selected : false}
-      key={credential.uuid}
-      onClick={() => onClick(credential)}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '2px',
+        px: '5px',
+        minHeight: 30,
+        '&:hover, &:focus-within': { bgcolor: 'action.hover' },
+        '& svg': { fontSize: 16 },
+      }}
     >
       <Box
-        display="flex"
+        component="button"
+        type="button"
+        data-credential-id={credential.uuid}
+        onClick={() => onClick(credential)}
+        title={credential.username || credential.title}
         sx={{
-          m: '5px',
-          p: '0px 0px 5px 0px',
-
-          alignContent: 'center',
+          display: 'flex',
+          flex: 1,
+          minWidth: 0,
           alignItems: 'center',
+          gap: '6px',
+          p: '4px',
+          border: 0,
+          color: 'inherit',
+          bgcolor: 'transparent',
+          cursor: 'pointer',
+          textAlign: 'start',
         }}
       >
-        <Box
-          sx={{
-            flexGrow: 0,
-            flexShrink: 0,
-            alignContent: 'center',
-            justifyContent: 'center',
-            mt: 'auto',
-            mb: 'auto',
-          }}
-        >
-          {loadingIcon ? (
-            <Box
-              display="block"
-              sx={{
-                height: 32,
-                mr: '5px',
-              }}
-            >
-              <CircularProgress style={{ color: 'gray' }} size={20} />
-            </Box>
-          ) : icon ? (
-            <Box
-              component="img"
-              display="block"
-              sx={{
-                height: 32,
-                marginRight: '5px',
-              }}
-              alt="Icon"
-              src={icon}
-            />
-          ) : (
-            <Box
-              display="block"
-              sx={{
-                height: 32,
-                mr: '5px',
-              }}
-            >
-              <Badge fontSize="large" />
-            </Box>
-          )}
-        </Box>
-        <Box
-          sx={{
-            flexGrow: 0,
-            flexShrink: 0,
-          }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            <Typography
-              variant="body2"
-              sx={{
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                maxWidth: sizeHandler.getCredentialListItemWidth(credential, settings, isHovered),
-              }}
-            >
-              {credential.title}
-            </Typography>
-
-            {credential.favourite && <StarIcon sx={{ fontSize: 16, color: 'yellow', ml: '5px', pl: '0px', pr: '0px' }} />}
-          </Box>
-          <Box
-            sx={{
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              mt: '0px',
-              p: 0,
-              maxWidth: sizeHandler.getCredentialListItemWidth(credential, settings, isHovered, true),
-            }}
-          >
-            <Typography variant="caption" display="inline" color="text.secondary">
-              {credential.username}
-            </Typography>
-          </Box>
-        </Box>
-
-        {isHovered && !settings.hideCredentialDetailsOnPopup && (
-          <Box sx={{ p: 0, pl: 1, position: 'absolute', right: 0, pr: 1, display: 'flex', alignItems: 'row' }}>
-            {credential.url.length > 0 && (
-              <Tooltip title={t('general.launch-url')} placement="top" arrow>
-                <Box sx={{ pt: 3, pb: 3 }}>
-                  <InputAdornment position="end">
-                    <IconButton
-                      size="small"
-                      aria-label={t('general.launch-url')}
-                      edge="end"
-                      onClick={() => {
-                        onRedirectUrl(credential.url);
-                      }}
-                    >
-                      <OpenInNewIcon />
-                    </IconButton>
-                  </InputAdornment>
-                </Box>
-              </Tooltip>
-            )}
-            <Tooltip title={t('general.autofill')} placement="top" arrow>
-              <Box sx={{ pt: 3, pb: 3 }}>
-                <InputAdornment position="end">
-                  <IconButton size="small" aria-label={t('general.autofill')} edge="end" onClick={autofill}>
-                    <ContentPasteGoIcon />
-                  </IconButton>
-                </InputAdornment>
-              </Box>
-            </Tooltip>
-          </Box>
+        {icon ? (
+          <Box component="img" src={icon} alt="" sx={{ width: 18, height: 18, objectFit: 'contain', filter: 'grayscale(1)' }} />
+        ) : (
+          <Badge color="action" />
         )}
+        <Typography component="span" noWrap variant="body2">
+          {credential.username || credential.title}
+        </Typography>
+        {credential.favourite && <StarIcon color="action" />}
       </Box>
-    </ListItem>
+      {showActions && (
+        <>
+          {credential.url && (
+            <IconButton title={t('general.launch-url')} aria-label={t('general.launch-url')} onClick={() => onRedirectUrl(credential.url)}>
+              <OpenInNewIcon />
+            </IconButton>
+          )}
+          <IconButton title={t('general.autofill')} aria-label={t('general.autofill')} onClick={autofill}>
+            <ContentPasteGoIcon />
+          </IconButton>
+        </>
+      )}
+    </Box>
   );
 }

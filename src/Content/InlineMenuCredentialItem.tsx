@@ -7,78 +7,50 @@ import { GetIconResponse } from '../Messaging/Protocol/GetIconResponse';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import FontDownloadOutlinedIcon from '@mui/icons-material/FontDownloadOutlined';
 
-import CredentialDetails from '../Shared/Components/CredentialDetails';
-import { GetStatusResponse } from '../Messaging/Protocol/GetStatusResponse';
 import { Settings } from '../Settings/Settings';
 import { useCustomStyle } from '../Contexts/CustomStyleContext';
-import { SettingsStore } from '../Settings/SettingsStore';
 import { useTranslation } from 'react-i18next';
 
 interface InlineMenuCredentialItemProps {
-  status: GetStatusResponse | null;
+  settings: Settings;
   credential: AutoFillCredential;
-  onFillSingleField: (text: string, appendValue?: boolean) => Promise<void>;
   handleCredentialClick: (credential: AutoFillCredential) => void;
   handleCopyUsername: (credential: AutoFillCredential, notifyAction?: boolean) => void;
   handleCopyPassword: (credential: AutoFillCredential, notifyAction?: boolean) => void;
   handleCopyTotp: (credential: AutoFillCredential, notifyAction?: boolean) => void;
-  onCopy: (text: string) => Promise<boolean>;
-  onRedirectUrl: (url: string) => void;
-  notifyAction: (message: string) => void;
-  credentialsAreFromMultipleDatabases: () => boolean;
   getIcon: (databaseId: string, nodeId: string) => Promise<GetIconResponse | null>;
-  beforeOpenSubMenu: (showDetails: boolean, restoreIframeSize?: boolean) => void;
-  inlineMenuHasScrollbar: () => boolean;
+  openDetails: (credential: AutoFillCredential) => void;
   handleOpenLargeTextView: (uuid: string) => void;
 }
 
 export function InlineMenuCredentialItem(props: InlineMenuCredentialItemProps): JSX.Element {
   const {
-    status,
-    credential,
-    onFillSingleField,
+    settings, credential,
     handleCredentialClick,
     handleCopyUsername,
     handleCopyPassword,
-    onCopy,
-    onRedirectUrl,
     handleCopyTotp,
-    credentialsAreFromMultipleDatabases,
-    beforeOpenSubMenu,
-    inlineMenuHasScrollbar,
     handleOpenLargeTextView,
   } = props;
   const { sizeHandler } = useCustomStyle();
   const [icon, setIcon] = React.useState(credential.icon);
   const [loadingIcon, setLoadingIcon] = React.useState(true);
-  const [anchorElDetails, setAnchorElDetails] = React.useState<null | HTMLElement>(null);
-  const [openDetailsMenu, setOpenDetailsMenu] = React.useState(false);
-  const [settings, setSettings] = React.useState<Settings>(new Settings());
   const [t] = useTranslation('global');
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
 
   React.useEffect(() => {
-    const getStoredSettings = async () => {
-      const stored = await SettingsStore.getSettings();
-      setSettings(stored);
-    };
-
-    const getIcon = async () => {
-      if (!icon) {
-        const iconResponse = await props.getIcon(credential.databaseId, credential.uuid);
-
-        if (iconResponse) {
-          setIcon(iconResponse.icon);
-        }
-      }
-
-      getStoredSettings();
-      setLoadingIcon(false);
-    };
-
-    getIcon();
-  }, []);
+    let active = true;
+    setIcon(credential.icon);
+    setLoadingIcon(!credential.icon);
+    if (!credential.icon) {
+      props.getIcon(credential.databaseId, credential.uuid)
+        .then(response => { if (active) setIcon(response?.icon ?? ''); })
+        .catch(() => { /* Use the credential glyph if the icon is unavailable. */ })
+        .finally(() => { if (active) setLoadingIcon(false); });
+    }
+    return () => { active = false; };
+  }, [credential.databaseId, credential.uuid, credential.icon, props.getIcon]);
 
   React.useEffect(() => {
     setAnchorEl(null);
@@ -89,15 +61,7 @@ export function InlineMenuCredentialItem(props: InlineMenuCredentialItemProps): 
   }
 
   const handleDetailsButtonClick = (event: any) => {
-    if (!settings.hideCredentialDetailsOnInlineMenu) {
-      beforeOpenSubMenu(true);
-      setAnchorElDetails(event.currentTarget);
-
-      setTimeout(() => {
-        setOpenDetailsMenu(true);
-      }, 50);
-    }
-
+    props.openDetails(credential);
     event.stopPropagation();
     event.preventDefault();
   };
@@ -137,34 +101,21 @@ export function InlineMenuCredentialItem(props: InlineMenuCredentialItemProps): 
     setAnchorEl(null);
   };
 
-  const handleCloseDetails = () => {
-    setAnchorElDetails(null);
-    setOpenDetailsMenu(false);
-
-    setTimeout(() => {
-      beforeOpenSubMenu(true, true);
-    }, 200);
-  };
-
   return (
     <MenuItem
-      selected={anchorElDetails !== null}
       key={credential.uuid}
       onClick={() => {
         handleCredentialClick(credential);
       }}
-      sx={{ p: `7.5px ${sizeHandler.getInlineMenuMarginRight(settings)} 7px 8px` }}
+      sx={{ minHeight: 0, mx: '3px', my: '2px', borderRadius: '6px', p: `4px ${sizeHandler.getInlineMenuMarginRight(settings)} 4px 6px` }}
     >
-      <Box sx={{ display: 'flex', gap: '0px', flexDirection: 'row', alignItems: 'center', flexGrow: 1 }}>
-        <Box sx={{ flexShrink: 1, pl: '5px' }}>
+      <Box sx={{ display: 'flex', gap: '0px', flexDirection: 'row', alignItems: 'center', minWidth: 0, flexGrow: 1 }}>
+        <Box sx={{ width: 20, flexShrink: 0, display: 'grid', placeItems: 'center' }}>
           {loadingIcon ? (
             <Box
               display="block"
               sx={{
-                width: 15,
-                margin: 'auto',
-                pl: '5px',
-                mr: '12px',
+                lineHeight: 0,
               }}
             >
               <CircularProgress style={{ color: 'gray' }} size={20} />
@@ -174,8 +125,9 @@ export function InlineMenuCredentialItem(props: InlineMenuCredentialItemProps): 
               component="img"
               display="block"
               sx={{
-                height: 32,
-                width: 32,
+                height: 20,
+                width: 20,
+                filter: 'grayscale(1)',
                 borderRadius: '5px',
               }}
               alt="Icon"
@@ -185,13 +137,10 @@ export function InlineMenuCredentialItem(props: InlineMenuCredentialItemProps): 
             <Box
               display="block"
               sx={{
-                width: 15,
-                margin: 'auto',
-                pl: '5px',
-                mr: '12px',
+                lineHeight: 0,
               }}
             >
-              <Badge fontSize="medium" />
+              <Badge sx={{ fontSize: 18, color: 'text.secondary' }} />
             </Box>
           )}
         </Box>
@@ -201,8 +150,8 @@ export function InlineMenuCredentialItem(props: InlineMenuCredentialItemProps): 
             gap: '0px',
             flexDirection: 'column',
             flexGrow: 1,
-            width: 0,
-            ml: '8px',
+            minWidth: 0,
+            ml: '7px',
           }}
         >
           <Box
@@ -222,11 +171,15 @@ export function InlineMenuCredentialItem(props: InlineMenuCredentialItemProps): 
                 overflow: 'hidden',
                 whiteSpace: 'nowrap',
                 mr: !settings.hideCredentialDetailsOnInlineMenu ? 0 : 2,
-                textOverflow: `${!settings.hideCredentialDetailsOnInlineMenu ? 'ellipsis' : 'none'}`,
+                textOverflow: 'ellipsis',
+                fontWeight: 550,
+                lineHeight: 1.25,
+                fontSize: theme => theme.typography.pxToRem(13),
               }}
+              title={[credential.title, credential.databaseName].filter(Boolean).join(' · ')}
               variant="body1"
             >
-              {credential.title}
+              {credential.username || credential.title}
             </Typography>
             <Box
               sx={{
@@ -238,7 +191,7 @@ export function InlineMenuCredentialItem(props: InlineMenuCredentialItemProps): 
               }}
             >
               {credential.totp.length > 0 && (
-                <Button size="small" onClick={onCopyTotp}>
+                <Button size="small" color="inherit" sx={{ minWidth: 0, py: 0 }} onClick={onCopyTotp}>
                   <Typography
                     sx={{
                       pb: 0,
@@ -253,8 +206,8 @@ export function InlineMenuCredentialItem(props: InlineMenuCredentialItemProps): 
               )}
               <Box>
                 <Tooltip title={t('inline-menu-credential-item.large-text-view')} placement="top" arrow>
-                  <IconButton sx={{ m: 0, fontSize: sizeHandler.getLargeTextViewIconSize() }} onClick={handleLargeTextView}>
-                    <FontDownloadOutlinedIcon fontSize="inherit" sx={{ color: 'gray', '&:hover': { color: '#90caf9' } }} />
+                  <IconButton sx={{ m: 0, p: '4px', fontSize: sizeHandler.getLargeTextViewIconSize() }} onClick={handleLargeTextView}>
+                    <FontDownloadOutlinedIcon fontSize="inherit" />
                   </IconButton>
                 </Tooltip>
               </Box>
@@ -279,105 +232,15 @@ export function InlineMenuCredentialItem(props: InlineMenuCredentialItemProps): 
                 </IconButton>
               )}
 
-              <Menu
-                id="basic-menu-details"
-                open={openDetailsMenu}
-                anchorEl={anchorElDetails}
-                onClose={handleCloseDetails}
-                sx={{ ml: inlineMenuHasScrollbar() ? 2 : 0.3 }}
-                MenuListProps={{
-                  'aria-labelledby': 'basic-button-details',
-                  sx: { p: 0 },
-                }}
-                anchorOrigin={{
-                  vertical: 'center',
-                  horizontal: 'right',
-                }}
-                transformOrigin={{
-                  vertical: 'center',
-                  horizontal: 'left',
-                }}
-                onClick={e => e.stopPropagation()}
-                PaperProps={{
-                  sx: {
-                    backgroundColor: '#hhh',
-                    boxShadow: 'none',
-                    borderRadius: '6px',
-                  },
-                }}
-              >
-                <Box sx={{ width: 300, maxHeight: '300px' }}>
-                  <CredentialDetails
-                    credential={credential}
-                    getStatus={async () => {
-                      return status;
-                    }}
-                    onCopyUsername={() => {
-                      handleCopyUsername(credential, false);
-                      handleCloseDetails();
-                    }}
-                    onCopyPassword={() => {
-                      handleCopyPassword(credential, false);
-                      handleCloseDetails();
-                    }}
-                    onCopyTotp={() => {
-                      handleCopyTotp(credential, false);
-                      handleCloseDetails();
-                    }}
-                    onCopy={async (text: string) => {
-                      await onCopy(text);
-                      handleCloseDetails();
-                      return true;
-                    }}
-                    onFillSingleField={onFillSingleField}
-                    onRedirectUrl={(url: string) => {
-                      onRedirectUrl(url);
-                      setOpenDetailsMenu(false);
-                      handleCloseDetails();
-                      return true;
-                    }}
-                    notifyAction={props.notifyAction}
-                    showTitle={false}
-                    showModified={false}
-                    allowAutofillField={true}
-                  />
-                </Box>
-              </Menu>
+
             </Box>
-          </Box>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: '5px', alignItems: 'center' }}>
-            <Typography
-              sx={{
-                color: 'text.secondary',
-                overflow: 'hidden',
-                whiteSpace: 'nowrap',
-                textOverflow: 'ellipsis',
-              }}
-              variant="body2"
-            >
-              {credential.username}
-            </Typography>
-            {credentialsAreFromMultipleDatabases() && (
-              <Typography
-                sx={{
-                  color: 'text.disabled',
-                  overflow: 'hidden',
-                  whiteSpace: 'nowrap',
-                  textOverflow: 'ellipsis',
-                  pr: '5px',
-                }}
-                variant="body2"
-              >
-                {credential.databaseName}
-              </Typography>
-            )}
           </Box>
         </Box>
 
         {!settings.hideCredentialDetailsOnInlineMenu && (
           <Box sx={{ height: '100%', position: 'absolute', right: 0 }}>
-            <IconButton sx={{ borderRadius: 0, p: 0, m: 0, height: '100%' }} onClick={handleDetailsButtonClick}>
-              <ChevronRightIcon fontSize="medium" style={{ color: 'gray' }} />
+            <IconButton data-details-id={credential.uuid} aria-label={t('inline-menu-credential-item.view-details')} title={t('inline-menu-credential-item.view-details')} sx={{ borderRadius: 0, p: 0, m: 0, height: '100%' }} onClick={handleDetailsButtonClick}>
+              <ChevronRightIcon fontSize="small" />
             </IconButton>
           </Box>
         )}

@@ -6,7 +6,7 @@
     "128": "assets/icons/app-icon-blue-128.png"
   },
   "content_security_policy": {
-    "extension_page": "script-src 'self' ; object-src 'self'"
+    "extension_pages": "script-src 'self' ; object-src 'self'"
   },
   "web_accessible_resources": [
     {
@@ -59,8 +59,8 @@
     "favicon"
   ],
   "host_permissions": [
-    "http:
-    "https:
+    "http://*/*",
+    "https://*/*"
   ],
   "author": "Phoebe Code Limited",
   "minimum_chrome_version": "88",
@@ -72,8 +72,8 @@
     {
       "all_frames": true,
       "matches": [
-        "http:
-        "https:
+        "http://*/*",
+        "https://*/*"
       ],
       "js": [
         "js/content.bundle.js"

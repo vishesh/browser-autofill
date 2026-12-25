@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { styled, alpha } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import InputBase from '@mui/material/InputBase';
 import SearchIcon from '@mui/icons-material/Search';
@@ -12,45 +11,6 @@ export enum SearchMode {
   Popup,
   InlineMenu,
 }
-
-const Search = styled('div')(({ theme }) => ({
-  position: 'relative',
-  borderRadius: '5px',
-  backgroundColor: alpha(theme.palette.common.white, 0.15),
-  '&:hover': {
-    backgroundColor: alpha(theme.palette.common.white, 0.25),
-  },
-  marginRight: theme.spacing(2),
-  marginLeft: 0,
-  width: '100%',
-  [theme.breakpoints.up('sm')]: {
-    marginLeft: theme.spacing(3),
-    width: 'auto',
-  },
-}));
-
-const SearchIconWrapper = styled('div')(({ theme }) => ({
-  padding: theme.spacing(0, 2),
-  height: '100%',
-  position: 'absolute',
-  pointerEvents: 'none',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-}));
-
-const StyledInputBase = styled(InputBase)(({ theme }) => ({
-  color: 'inherit',
-  '& .MuiInputBase-input': {
-    padding: theme.spacing(1, 1, 1, 0),
-    paddingLeft: `calc(1em + ${theme.spacing(4)})`,
-    transition: theme.transitions.create('width'),
-    width: '100%',
-    [theme.breakpoints.up('md')]: {
-      width: '20ch',
-    },
-  },
-}));
 
 interface SearchBarProps {
   handleSearchChange: (searchText: string) => Promise<void>;
@@ -65,11 +25,12 @@ export default function SearchBar(props: SearchBarProps) {
   const [searchText, setSearchText] = React.useState('');
   const [t] = useTranslation('global');
 
-  const debouncedSearch = React.useRef(
-    debounce((text: string) => {
-      props.handleSearchChange(text);
-    }, 300)
-  ).current;
+  const debouncedSearch = React.useMemo(
+    () => debounce((text: string, search: SearchBarProps['handleSearchChange']) => search(text), 300),
+    []
+  );
+
+  React.useEffect(() => () => debouncedSearch.cancel(), [debouncedSearch]);
 
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     searchChange(event.target.value);
@@ -79,13 +40,8 @@ export default function SearchBar(props: SearchBarProps) {
     setSearchText(text);
     props.setLoading(true);
 
-    if (text.trim() !== String()) {
-      props.setSearching(true);
-    } else {
-      props.setSearching(false);
-    }
-
-    debouncedSearch(text);
+    props.setSearching(Boolean(text.trim()));
+    debouncedSearch(text, props.handleSearchChange);
   };
 
   const handleDismissClick = () => {
@@ -95,36 +51,27 @@ export default function SearchBar(props: SearchBarProps) {
     }
   };
 
-  return SearchMode.InlineMenu == props.searchMode ? (
-    <Box sx={{ display: 'flex', alignItems: 'center', pl: '10px' }}>
-      <SearchIcon style={{ marginRight: '10px' }} />
+  return (
+    <Box sx={{
+      display: 'flex', flex: 1, minWidth: 0, alignItems: 'center', gap: '6px',
+      mx: '5px', my: '3px', px: '7px', minHeight: 28, bgcolor: 'action.hover',
+      color: 'text.secondary', borderRadius: '6px',
+      '&:focus-within': { outline: '1px solid currentColor' },
+    }}>
+      <SearchIcon sx={{ fontSize: 16 }} />
       <InputBase
         placeholder={t('search-bar.place-holder')}
-        style={{ flex: 1 }}
-        inputProps={{ 'aria-label': 'search' }}
+        sx={{ flex: 1, minWidth: 0, '& input': { py: '3px' } }}
+        inputProps={{ 'aria-label': t('general.search') }}
         onChange={handleSearchChange}
         value={searchText}
         autoFocus={props.autofocus}
       />
-      <IconButton sx={{ color: 'gray' }} onClick={handleDismissClick}>
-        <CloseIcon />
-      </IconButton>
-    </Box>
-  ) : (
-    <Box sx={{ flexGrow: 1, pr: '10px', pl: '10px' }}>
-      <Search style={{ marginRight: '0px', marginLeft: 0 }}>
-        <SearchIconWrapper>
-          <SearchIcon />
-        </SearchIconWrapper>
-        <StyledInputBase
-          placeholder={t('search-bar.place-holder')}
-          style={{ width: '100%' }}
-          inputProps={{ 'aria-label': 'search' }}
-          onChange={handleSearchChange}
-          value={searchText}
-          autoFocus={props.autofocus}
-        />
-      </Search>
+      {props.searchMode === SearchMode.InlineMenu && (
+        <IconButton title={t('general.dismiss')} aria-label={t('general.dismiss')} onClick={handleDismissClick}>
+          <CloseIcon sx={{ fontSize: 15 }} />
+        </IconButton>
+      )}
     </Box>
   );
 }

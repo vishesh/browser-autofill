@@ -1,5 +1,4 @@
 import { FontSize } from './Contexts/CustomStyleContext';
-import { AutoFillCredential } from './Messaging/Protocol/AutoFillCredential';
 import { Settings } from './Settings/Settings';
 
 export const defaultIFrameExtraWidth = 10;
@@ -56,33 +55,6 @@ const largeTextViewIcon = {
     m: '15px',
     l: '20px',
     xl: '22px',
-  },
-};
-
-const credentialListItem = {
-  width: {
-    s: 135,
-    m: 125,
-    l: 110,
-    xl: 95,
-  },
-};
-
-const settingsPopupComponentList = {
-  minWidth: {
-    s: '400px',
-    m: '400px',
-    l: '550px',
-    xl: '550px',
-  },
-};
-
-const settingsPopupTabPanels = {
-  width: {
-    s: '290px',
-    m: '290px',
-    l: '390px',
-    xl: '390px',
   },
 };
 
@@ -180,61 +152,8 @@ export class SizeHandler {
     return inlineMenu.marginRight.s;
   };
 
-  getCredentialListItemWidth = (credential: AutoFillCredential, settings: Settings, isHovered: boolean, isSecondary = false) => {
-    const favouriteStartWidth = 20;
 
-    if (settings.hideCredentialDetailsOnPopup) {
-      return 250;
-    }
 
-    if (isHovered) {
-      const width =
-        this.fontSize == FontSize.xl
-          ? credentialListItem.width.xl
-          : this.fontSize == FontSize.large
-          ? credentialListItem.width.l
-          : this.fontSize == FontSize.medium
-          ? credentialListItem.width.m
-          : credentialListItem.width.s;
-
-      if (isSecondary) return width;
-      return credential.favourite ? width - favouriteStartWidth : width;
-    } else {
-      const width = 200;
-
-      if (credential.favourite && !isSecondary) {
-        return width - favouriteStartWidth;
-      }
-
-      return width;
-    }
-  };
-
-  getSettingsPopupListMinWidth = () => {
-    switch (this.fontSize) {
-      case FontSize.small:
-        return settingsPopupComponentList.minWidth.s;
-      case FontSize.medium:
-        return settingsPopupComponentList.minWidth.m;
-      case FontSize.large:
-        return settingsPopupComponentList.minWidth.l;
-      case FontSize.xl:
-        return settingsPopupComponentList.minWidth.xl;
-    }
-  };
-
-  getSettingsPopupTabPanelsWidth = () => {
-    switch (this.fontSize) {
-      case FontSize.small:
-        return settingsPopupTabPanels.width.s;
-      case FontSize.medium:
-        return settingsPopupTabPanels.width.m;
-      case FontSize.large:
-        return settingsPopupTabPanels.width.l;
-      case FontSize.xl:
-        return settingsPopupTabPanels.width.xl;
-    }
-  };
 
   getPopupComponentMargin = () => {
     switch (this.fontSize) {

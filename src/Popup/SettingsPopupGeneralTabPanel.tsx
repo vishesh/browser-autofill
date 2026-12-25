@@ -1,6 +1,6 @@
 import { Box, Checkbox, Divider, FormControl, FormControlLabel, FormGroup, FormLabel, List, ListItem, Typography } from '@mui/material';
 import React, { useEffect, useState } from 'react';
-import SplitButton from './SplitButton';
+import PreferenceSelect from './PreferenceSelect';
 import { Settings } from '../Settings/Settings';
 import { FontSize, useCustomStyle } from '../Contexts/CustomStyleContext';
 import { SettingsStore } from '../Settings/SettingsStore';
@@ -18,7 +18,7 @@ function SettingsPopupGeneralTabPanel(props: Props) {
   const { value, index } = props;
 
   const [t, i18n] = useTranslation('global');
-  const { fontSize, sizeHandler } = useCustomStyle();
+  const { sizeHandler } = useCustomStyle();
   const [settings, setSettings] = useState<Settings>(new Settings());
   const [selectedLanguage, setSelectedLanguage] = useState(0);
   const [isLanguageAutoDetected, setIsLanguageAutoDetected] = useState(true);
@@ -106,14 +106,14 @@ function SettingsPopupGeneralTabPanel(props: Props) {
 
   return (
     <TabPanel value={value} index={index}>
-      <Box style={{ overflowY: 'auto', height: '350px', overflowWrap: 'anywhere' }}>
-        <List sx={{ width: sizeHandler.getSettingsPopupTabPanelsWidth(), pt: 0 }}>
+      <Box>
+        <List sx={{ width: '100%', pt: 0 }}>
           <FormGroup>
             <ListItem sx={{ pt: 0 }}>
-              <Box sx={{ width: '350px', textAlign: 'center', p: 0 }}>
+              <Box sx={{ width: '100%', textAlign: 'center', p: 0 }}>
                 <FormControl sx={{ alignItems: 'center' }}>
                   <FormLabel sx={{ pb: 1, pr: 2 }}>{t('settings-popup-component.language')}</FormLabel>
-                  <SplitButton
+                  <PreferenceSelect label={t('settings-popup-component.language')}
                     onOptionChange={handleChangeLanguage}
                     options={Array.from(sortedLocalizedLanguages()).map(lngPair => {
                       const languageName = lngPair[0];
@@ -156,8 +156,8 @@ function SettingsPopupGeneralTabPanel(props: Props) {
           </FormGroup>
         </List>
         {commands.filter(x => x.shortcut).length != 0 && (
-          <Box sx={{ pt: 4, pl: 0.5, position: fontSize !== FontSize.xl ? 'absolute' : '', bottom: 10 }}>
-            <Box sx={{ width: '350px', textAlign: 'left', p: 0 }}>
+          <Box sx={{ pt: 1, pl: 0.5 }}>
+            <Box sx={{ width: '100%', textAlign: 'left', p: 0 }}>
               <Box sx={{ display: 'flex' }}>
                 <Box sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
                   <KeyboardIcon sx={{ fontSize: sizeHandler.getBottomToolbarIconSize() }} />
@@ -193,7 +193,7 @@ function TabPanel(props: { children?: React.ReactNode; index: number; value: num
   const { children, value, index, ...other } = props;
 
   return (
-    <div role="tabpanel" hidden={value !== index} id={`vertical-tabpanel-${index}`} aria-labelledby={`vertical-tab-${index}`} {...other}>
+    <div role="region" hidden={value !== index} id={`vertical-tabpanel-${index}`} aria-labelledby="settings-section-label" {...other}>
       {value === index && <Box sx={{ p: 1 }}>{children}</Box>}
     </div>
   );

@@ -18,5 +18,5 @@
 }
 
 .grid-item-hover:hover {
-  background-color: #303941;
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
 }

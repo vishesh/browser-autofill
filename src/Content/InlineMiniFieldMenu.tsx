@@ -1,19 +1,20 @@
 import * as React from 'react';
 import MenuItem from '@mui/material/MenuItem';
 import { AutoFillCredential } from '../Messaging/Protocol/AutoFillCredential';
-import { Alert, Box, Button, ButtonGroup, CircularProgress, Divider, MenuList, Paper, Snackbar, Typography } from '@mui/material';
+import { Alert, Box, IconButton, CircularProgress, Divider, MenuList, Paper, Snackbar, Typography } from '@mui/material';
 
 import { LastKnownDatabasesItem, Settings } from '../Settings/Settings';
 import { ExploreOffOutlined, SearchOff } from '@mui/icons-material';
-import AddCircleOutlineOutlinedIcon from '@mui/icons-material/AddCircleOutlineOutlined';
-import ArrowCircleLeftOutlinedIcon from '@mui/icons-material/ArrowCircleLeftOutlined';
+import AddIcon from '@mui/icons-material/Add';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import SearchIcon from '@mui/icons-material/Search';
+import CredentialDetails from '../Shared/Components/CredentialDetails';
 import { InlineMenuCredentialItem } from './InlineMenuCredentialItem';
 import { UnlockResponse } from '../Messaging/Protocol/UnlockResponse';
 import LockOpenIcon from '@mui/icons-material/LockOpen';
 import HideInlineMenu from './HideInlineMenu';
 import UnlockDatabasesMenu from './UnlockDatabasesMenu';
-import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
+import CloseIcon from '@mui/icons-material/Close';
 
 import { useCustomStyle } from '../Contexts/CustomStyleContext';
 import { useTranslation } from 'react-i18next';
@@ -56,10 +57,11 @@ export interface InlineMiniFieldMenuProps {
 }
 
 export default function InlineMiniFieldMenu(props: InlineMiniFieldMenuProps) {
-  
-  
   const nativeAppApi = NativeAppApi.getInstance();
-  const [searchPageSize, setSearchPageSize] = React.useState(nativeAppApi.credentialResultsPageSize);
+  const pageSize = nativeAppApi.credentialResultsPageSize;
+  const searchGeneration = React.useRef(0);
+  const fetchingPage = React.useRef(false);
+  const [settings, setSettings] = React.useState(() => new Settings());
   const [pendingUnlockDatabases, setPendingUnlockDatabases] = React.useState<Set<string>>(new Set());
   const [closeButton, setCloseButton] = React.useState(null);
   const [unlockButton, setUnlockButton] = React.useState(null);
@@ -80,7 +82,7 @@ export default function InlineMiniFieldMenu(props: InlineMiniFieldMenuProps) {
   const [toastMessage, setToastMessage] = React.useState('');
 
   const [showLargeTextView, setShowLargeTextView] = React.useState('');
-  const [largeTextViewString, setLargeTextViewString] = React.useState('');
+  const largeTextViewString = credentials.find(entry => entry.uuid === showLargeTextView)?.password ?? '';
 
   React.useEffect(() => {
     bindSearchOrUrlResults();
@@ -91,26 +93,17 @@ export default function InlineMiniFieldMenu(props: InlineMiniFieldMenuProps) {
   }, [props]);
 
   React.useEffect(() => {
-    const asyncFunc = async () => {
-      const settings = await SettingsStore.getSettings();
-
-      const cred = credentials.find(x => x.uuid == settings.uuidForLargeTextView);
-
-      if (cred) {
-        setShowLargeTextView(settings.uuidForLargeTextView);
-        setLargeTextViewString(cred.password);
-      } else {
-        setShowLargeTextView(String());
-        setLargeTextViewString(String());
+    let active = true;
+    SettingsStore.getSettings().then(stored => {
+      if (active) {
+        setSettings(stored);
+        if (props.credentials.some(entry => entry.uuid === stored.uuidForLargeTextView)) {
+          setShowLargeTextView(stored.uuidForLargeTextView);
+        }
       }
-
-      requestAnimationFrame(() => {
-        props.resize();
-      });
-    };
-
-    asyncFunc();
-  }, [credentials, loading, searching, showSearchBar, showLargeTextView]);
+    });
+    return () => { active = false; };
+  }, [props.credentials]);
 
   const getUrl = async () => {
     const tab = await BackgroundManager.getCurrentTab();
@@ -205,82 +198,34 @@ export default function InlineMiniFieldMenu(props: InlineMiniFieldMenuProps) {
     }
   };
 
-  const credentialsAreFromMultipleDatabases = () => {
-    const dbs = credentials.map(credential => credential.databaseId);
-    const uniqueDbs = new Set(dbs);
-    return uniqueDbs.size > 1;
-  };
-
-  const handleSearchChange = async (searchText: string) => {
-    bindSearchOrUrlResults(searchText);
-  };
-
-  const bindSearchOrUrlResults = async (searchText = '') => {
-    const trimmed = searchText.trim();
-
+  const bindSearchOrUrlResults = async (text = '') => {
+    const query = text.trim();
+    const generation = ++searchGeneration.current;
+    fetchingPage.current = false;
+    setSearchQuery(query);
+    setSearching(Boolean(query));
     setLoading(true);
-    setCredentials([]);
-    setSearchQuery(trimmed);
-
-    if (trimmed != String()) {
-      const results = await search(trimmed, 0, nativeAppApi.credentialResultsPageSize);
-
-      setSearchPageSize(nativeAppApi.credentialResultsPageSize);
-      setSearching(true);
-      setCredentialResultsCompleted(false);
-      setLoading(false);
-      if (results) {
-        
-        
-        
-        
-        
-        
-        
-
-        setCredentials(results);
-      } else {
-        
-      }
-    } else {
-      const results = props.credentials;
-      setSearchPageSize(results.length);
-      setCredentialResultsCompleted(false);
-      setSearching(false);
-      setLoading(false);
-      if (results) {
-        setCredentials(results);
-      } else {
-        
-      }
-    }
+    const entries = query ? (await props.searchCredentials(query, 0, pageSize))?.results ?? [] : props.credentials;
+    if (generation !== searchGeneration.current) return;
+    setCredentials(entries);
+    setCredentialResultsCompleted(entries.length < pageSize);
+    setLoading(false);
   };
-
-  async function search(query: string, skip = 0, take: number = searchPageSize): Promise<AutoFillCredential[] | undefined> {
-    const response = await props.searchCredentials(query, skip, take);
-
-    return response ? response.results : undefined;
-  }
 
   const getNext = async () => {
-    const updated = searchQuery ? await search(searchQuery, credentials.length) : await props.getCredentials(credentials.length, nativeAppApi.credentialResultsPageSize);
-
-    if (updated) {
-      
-      
-      
-      
-      
-      
-      
-
-      if (updated.length > 0) {
-        setCredentials([...credentials, ...updated]);
-      } else {
-        setCredentialResultsCompleted(true);
+    if (loading || fetchingPage.current || credentialResultsCompleted) return;
+    fetchingPage.current = true;
+    const generation = searchGeneration.current;
+    try {
+      const entries = searchQuery
+        ? (await props.searchCredentials(searchQuery, credentials.length, pageSize))?.results ?? []
+        : await props.getCredentials(credentials.length, pageSize);
+      if (generation === searchGeneration.current) {
+        setCredentials(previous => [...previous, ...entries]);
+        setCredentialResultsCompleted(entries.length < pageSize);
       }
-    } else {
-      
+    } finally {
+      if (generation === searchGeneration.current) fetchingPage.current = false;
     }
   };
 
@@ -316,377 +261,306 @@ export default function InlineMiniFieldMenu(props: InlineMiniFieldMenuProps) {
     setPopupVisible(true);
   };
 
-  const inlineMenuHasScrollbar = () => {
-    const elements = document.querySelectorAll('[data-test-id="virtuoso-scroller"]');
+  const [details, setDetails] = React.useState<AutoFillCredential | null>(null);
+  const [pickerWidth, setPickerWidth] = React.useState(0);
+  const surface = React.useRef<HTMLDivElement>(null);
 
-    if (elements.length > 0 && credentials.length > 3) {
-      return true;
-    }
+  React.useLayoutEffect(() => {
+    if (!surface.current) return;
+    const observer = new ResizeObserver(() => props.resize());
+    observer.observe(surface.current);
+    return () => observer.disconnect();
+  }, [props.resize]);
 
-    return false;
+  const renderCredential = (credential: AutoFillCredential) => (
+    <InlineMenuCredentialItem
+      key={credential.uuid}
+      credential={credential}
+      settings={settings}
+      openDetails={entry => {
+        setPickerWidth(surface.current?.clientWidth ?? 0);
+        setDetails(entry);
+      }}
+      handleCredentialClick={handleCredentialClick}
+      handleCopyUsername={handleCopyUsername}
+      handleCopyPassword={handleCopyPassword}
+      handleCopyTotp={handleCopyTotp}
+      getIcon={props.getIcon}
+      handleOpenLargeTextView={handleOpenLargeTextView}
+    />
+  );
+
+  const closeDetails = () => {
+    setDetails(null);
+    requestAnimationFrame(() => {
+      surface.current?.querySelector<HTMLButtonElement>(`[data-details-id="${CSS.escape(details?.uuid ?? '')}"]`)?.focus();
+    });
   };
 
   return (
-    <Paper sx={{ display: 'inline-block', zIndex: '2147483640', borderRadius: '15px' }}>
-      {!showLargeTextView && (
-        <MenuList autoFocusItem={false} disabledItemsFocusable={true} sx={{ pb: 0, pt: 0 }}>
-          {!loading ? (
-            <Box>
-              {credentials.length === 0 && props.unlockedDatabaseAvailable && (
-                <Box sx={{ width: sizeHandler.getInlineMenuWidth() }}>
-                  <MenuItem disabled dense>
-                    <Box sx={{ display: 'flex', gap: '12px', alignItems: 'center', pb: 1, pt: 1 }}>
-                      <SearchOff />
-                      {t('inline-mini-field-menu.no-matching-entries-found')}
-                    </Box>
-                  </MenuItem>
-                </Box>
-              )}
-
-              {(credentials.length <= 3 && !searching) || (credentials.length <= 2 && searching) ? (
-                credentials.map(credential => (
-                  <Box key={credential.uuid} sx={{ maxHeight: sizeHandler.getInlineMenuHeight(props.inlineMenuTruncatedHeight), width: sizeHandler.getInlineMenuWidth(), pt: 2 }}>
-                    <InlineMenuCredentialItem
-                      status={props.status}
-                      credential={credential}
-                      onFillSingleField={props.onFillSingleField}
-                      handleCredentialClick={handleCredentialClick}
-                      handleCopyUsername={handleCopyUsername}
-                      handleCopyPassword={handleCopyPassword}
-                      handleCopyTotp={handleCopyTotp}
-                      onCopy={props.onCopy}
-                      onRedirectUrl={props.onRedirectUrl}
-                      notifyAction={showToast}
-                      credentialsAreFromMultipleDatabases={credentialsAreFromMultipleDatabases}
-                      getIcon={props.getIcon}
-                      beforeOpenSubMenu={props.beforeOpenSubMenu}
-                      inlineMenuHasScrollbar={inlineMenuHasScrollbar}
-                      handleOpenLargeTextView={handleOpenLargeTextView}
-                    />
-                  </Box>
-                ))
-              ) : (
-                <Box sx={{ maxHeight: sizeHandler.getInlineMenuHeight(props.inlineMenuTruncatedHeight), width: sizeHandler.getInlineMenuWidth(), pt: 2 }}>
-                  <Virtuoso
-                    style={{
-                      minHeight: `${credentials.length === 0 ? '0px' : sizeHandler.getInlineMenuHeight(props.inlineMenuTruncatedHeight)}`,
-                      cursor: 'pointer',
-                    }}
-                    data={credentials}
-                    overscan={48}
-                    endReached={() => {
-                      if (!credentialResultsCompleted) {
-                        getNext();
-                      }
-                    }}
-                    itemContent={(index, credential: AutoFillCredential) => {
-                      return (
-                        <InlineMenuCredentialItem
-                          status={props.status}
-                          key={credential.uuid}
-                          credential={credential}
-                          onFillSingleField={props.onFillSingleField}
-                          handleCredentialClick={handleCredentialClick}
-                          handleCopyUsername={handleCopyUsername}
-                          handleCopyPassword={handleCopyPassword}
-                          handleCopyTotp={handleCopyTotp}
-                          onCopy={props.onCopy}
-                          onRedirectUrl={props.onRedirectUrl}
-                          credentialsAreFromMultipleDatabases={credentialsAreFromMultipleDatabases}
-                          getIcon={props.getIcon}
-                          beforeOpenSubMenu={props.beforeOpenSubMenu}
-                          notifyAction={showToast}
-                          inlineMenuHasScrollbar={inlineMenuHasScrollbar}
-                          handleOpenLargeTextView={handleOpenLargeTextView}
-                        />
-                      );
-                    }}
-                    components={{ Footer }}
-                  />
-                </Box>
-              )}
-            </Box>
-          ) : (
-            <div style={{ textAlign: 'center', width: sizeHandler.getInlineMenuWidth(), paddingTop: '10px', paddingBottom: '10px' }}>
-              <CircularProgress size="1rem" />
-              <Box>
-                <Typography color="text.secondary" variant="body1" sx={{ textAlign: 'center' }}>
-                  {searching ? t('general.searching') : t('general.loading')}
-                </Typography>
-              </Box>
-            </div>
-          )}
-
-          {!props.showCreateNew && props.unlockableDatabases.length == 0 && credentials.length === 0 ? (
-            <MenuItem disabled dense>
-              <Box sx={{ display: 'flex', gap: '12px', alignItems: 'center', pt: '5px' }}>
-                <ExploreOffOutlined />
-                {t('inline-mini-field-menu.no-autofill-enabled-databases')}
-              </Box>
-            </MenuItem>
-          ) : (
-            ''
-          )}
-        </MenuList>
-      )}
-
-      {showLargeTextView && (
-        <Box sx={{ overflowY: 'auto', maxHeight: sizeHandler.getInlineMenuHeight(props.inlineMenuTruncatedHeight), width: sizeHandler.getInlineMenuWidth(), mt: 1, mb: 1 }}>
-          <LargeTextView onFillSingleField={props.onFillSingleField} status={props.status} text={largeTextViewString} />
-        </Box>
-      )}
-
-      {showSearchBar && !showLargeTextView && (
-        <Box sx={{ width: sizeHandler.getInlineMenuWidth() }}>
-          <SearchBar
-            searchMode={SearchMode.InlineMenu}
-            autofocus={true}
-            setSearching={setSearching}
-            setLoading={setLoading}
-            handleSearchChange={handleSearchChange}
-            onDismissButon={() => {
-              setShowSearchBar(false);
+    <Paper
+      ref={surface}
+      sx={{
+        display: 'inline-block',
+        width: 'max-content',
+        maxWidth: '24rem',
+        minWidth: showSearchBar ? '13rem' : '7rem',
+        borderRadius: '8px',
+        border: '1px solid',
+        borderColor: 'divider',
+        bgcolor: 'background.paper',
+      }}
+    >
+      {details ? (
+        <Box
+          sx={{
+            width: `clamp(12rem, ${pickerWidth}px, 16rem)`,
+            maxHeight: sizeHandler.getInlineMenuHeight(props.inlineMenuTruncatedHeight),
+            overflowY: 'auto',
+          }}
+          onKeyUp={(event) => {
+            if (event.key === 'Escape') {
+              event.stopPropagation();
+              closeDetails();
+            }
+          }}
+        >
+          <Box
+            sx={{
+              position: 'sticky',
+              top: 0,
+              zIndex: 1,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              px: '4px',
+              bgcolor: 'background.paper',
+              borderBottom: 1,
+              borderColor: 'divider',
             }}
+          >
+            <IconButton autoFocus title={t('general.back')} aria-label={t('general.back')} onClick={closeDetails}>
+              <ArrowBackIcon sx={{ fontSize: 16 }} />
+            </IconButton>
+            <Typography noWrap variant="body2">
+              {details.username || details.title}
+            </Typography>
+          </Box>
+          <CredentialDetails
+            key={details.uuid}
+            credential={details}
+            getStatus={async () => props.status}
+            onCopyUsername={() => {
+              handleCopyUsername(details, false);
+              closeDetails();
+            }}
+            onCopyPassword={() => {
+              handleCopyPassword(details, false);
+              closeDetails();
+            }}
+            onCopyTotp={() => {
+              handleCopyTotp(details, false);
+              closeDetails();
+            }}
+            onCopy={async (text) => {
+              const copied = await props.onCopy(text);
+              closeDetails();
+              return copied;
+            }}
+            onRedirectUrl={(url) => {
+              props.onRedirectUrl(url);
+              closeDetails();
+            }}
+            onFillSingleField={props.onFillSingleField}
+            notifyAction={showToast}
+            showTitle={false}
+            showModified={false}
+            allowAutofillField
           />
         </Box>
-      )}
-
-      {(!showSearchBar || (showSearchBar && showLargeTextView)) && (
-        <Box>
-          <Divider />
-
+      ) : (
+        <>
           {!showLargeTextView && (
-            <ButtonGroup
-              style={{ alignItems: 'center' }}
-              variant="outlined"
-              aria-label="outlined button group"
-              sx={{
-                width: props.unlockedDatabaseAvailable ? sizeHandler.getInlineMenuWidth() : '100%',
-                display: 'flex',
-                justifyContent: 'space-between',
-              }}
-            >
-              {props.unlockedDatabaseAvailable && (
-                <Button
-                  sx={{
-                    flexGrow: 1,
-                    fontSize: sizeHandler.getInlineMenuFontSize(),
-                    overflow: 'hidden',
-                    height: '40px',
-                    borderBottomLeftRadius: 15,
-                    borderBottom: 'none',
-                    borderLeft: 'none',
-                    borderTop: 'none',
-                    boxShadow: 'none',
-                    '&:hover': {
-                      boxShadow: 'none',
-                      borderLeft: 'none',
-                      borderBottom: 'none',
-                      borderTop: 'none',
-                    },
-                  }}
-                  onClick={handleCreateNewEntry}
-                  variant="outlined"
-                >
-                  <Box
-                    sx={{
-                      alignContent: 'center',
-                      justifyContent: 'center',
-                      cursor: 'pointer',
-                      display: 'flex',
-                    }}
-                  >
-                    <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer', p: 0.5 }}>
-                      <AddCircleOutlineOutlinedIcon sx={{ fontSize: sizeHandler.getBottomToolbarIconSize() }} />
+            <MenuList autoFocusItem={false} disabledItemsFocusable={true} sx={{ pb: 0, pt: 0 }}>
+              {!loading ? (
+                <Box>
+                  {credentials.length === 0 && props.unlockedDatabaseAvailable && (
+                    <Box>
+                      <MenuItem disabled dense>
+                        <Box sx={{ display: 'flex', gap: '12px', alignItems: 'center', pb: 1, pt: 1 }}>
+                          <SearchOff />
+                          {t('inline-mini-field-menu.no-matching-entries-found')}
+                        </Box>
+                      </MenuItem>
                     </Box>
+                  )}
 
-                    <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>{t('general.create')}</Box>
-                  </Box>
-                </Button>
-              )}
-
-              {props.unlockedDatabaseAvailable && (
-                <Button
-                  onClick={() => setShowSearchBar(true)}
-                  variant="outlined"
-                  sx={{
-                    flexGrow: 1,
-                    fontSize: sizeHandler.getInlineMenuFontSize(),
-                    overflow: 'hidden',
-                    height: '40px',
-                    borderBottomRightRadius: 15,
-                    borderBottom: 'none',
-                    borderTop: 'none',
-                    '&:hover': {
-                      borderBottom: 'none',
-                      borderTop: 'none',
-                    },
-                  }}
-                >
-                  <Box
-                    sx={{
-                      alignContent: 'center',
-                      justifyContent: 'center',
-                      cursor: 'pointer',
-                      display: 'flex',
-                    }}
-                  >
-                    <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer', p: 0.5 }}>
-                      <SearchIcon sx={{ fontSize: sizeHandler.getBottomToolbarIconSize() }} />
+                  {(credentials.length <= 3 && !searching) || (credentials.length <= 2 && searching) ? (
+                    credentials.map(renderCredential)
+                  ) : (
+                    <Box sx={{ maxHeight: sizeHandler.getInlineMenuHeight(props.inlineMenuTruncatedHeight) }}>
+                      {/* Virtual rows are absolutely positioned and cannot contribute intrinsic width. */}
+                      <Box
+                        aria-hidden
+                        sx={{ display: 'grid', height: 0, overflow: 'hidden', visibility: 'hidden', typography: 'body2', fontWeight: 550 }}
+                      >
+                        {credentials.map((entry) => (
+                          <span
+                            key={entry.uuid}
+                            style={{ gridArea: '1 / 1', whiteSpace: 'nowrap', paddingInlineEnd: entry.totp.length ? '10em' : '7em' }}
+                          >
+                            {entry.username || entry.title}
+                          </span>
+                        ))}
+                      </Box>
+                      <Virtuoso
+                        style={{
+                          minHeight: `${credentials.length === 0 ? '0px' : sizeHandler.getInlineMenuHeight(props.inlineMenuTruncatedHeight)}`,
+                          cursor: 'pointer',
+                        }}
+                        data={credentials}
+                        overscan={48}
+                        endReached={() => {
+                          if (!credentialResultsCompleted) {
+                            getNext();
+                          }
+                        }}
+                        itemContent={(_, credential) => renderCredential(credential)}
+                        components={{ Footer }}
+                      />
                     </Box>
-
-                    <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>{t('general.search')}</Box>
-                  </Box>
-                </Button>
-              )}
-
-              {props.unlockableDatabases.length !== 0 && (
-                <Button
-                  onClick={handleOpenUnlockDatabasesMenu}
-                  variant="outlined"
-                  sx={{
-                    flexGrow: 1,
-                    fontSize: sizeHandler.getInlineMenuFontSize(),
-                    overflow: 'hidden',
-                    height: '40px',
-                    borderBottom: 'none',
-                    borderTop: 'none',
-                    borderLeft: !props.unlockedDatabaseAvailable ? 'none' : '',
-                    '&:hover': {
-                      borderLeft: !props.unlockedDatabaseAvailable ? 'none' : '',
-                      borderBottom: 'none',
-                      borderTop: 'none',
-                    },
-                  }}
-                >
-                  <Box
-                    sx={{
-                      alignContent: 'center',
-                      justifyContent: 'center',
-                      cursor: 'pointer',
-                      display: 'flex',
-                    }}
-                  >
-                    <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer', p: 0.5 }}>
-                      {pendingUnlockDatabases.size !== 0 ? (
-                        <CircularProgress style={{ color: 'gray' }} size={20} />
-                      ) : (
-                        <LockOpenIcon sx={{ fontSize: sizeHandler.getBottomToolbarIconSize() }}></LockOpenIcon>
-                      )}
-                    </Box>
-
-                    <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>{!props.unlockedDatabaseAvailable && t('database-list-item.unlock')}</Box>
-                  </Box>
-                </Button>
-              )}
-
-              <Button
-                onClick={handleOpenHideMenu}
-                variant="outlined"
-                sx={{
-                  flexGrow: 1,
-                  fontSize: sizeHandler.getInlineMenuFontSize(),
-                  overflow: 'hidden',
-                  height: '40px',
-                  borderBottom: 'none',
-                  borderRight: 'none',
-                  borderTop: 'none',
-                  borderBottomRightRadius: 15,
-                  '&:hover': {
-                    borderRight: 'none',
-                    borderBottom: 'none',
-                    borderTop: 'none',
-                  },
-                }}
-              >
-                <Box
-                  sx={{
-                    alignContent: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    display: 'flex',
-                  }}
-                >
-                  <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer', p: 0.5 }}>
-                    <CancelOutlinedIcon sx={{ fontSize: sizeHandler.getBottomToolbarIconSize() }} />
-                  </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>{!props.unlockedDatabaseAvailable && t('general.dismiss')}</Box>
+                  )}
                 </Box>
-              </Button>
-            </ButtonGroup>
+              ) : (
+                <div style={{ textAlign: 'center', paddingTop: '10px', paddingBottom: '10px' }}>
+                  <CircularProgress size="1rem" />
+                  <Box>
+                    <Typography color="text.secondary" variant="body1" sx={{ textAlign: 'center' }}>
+                      {searching ? t('general.searching') : t('general.loading')}
+                    </Typography>
+                  </Box>
+                </div>
+              )}
+
+              {!props.showCreateNew && props.unlockableDatabases.length == 0 && credentials.length === 0 ? (
+                <MenuItem disabled dense>
+                  <Box sx={{ display: 'flex', gap: '12px', alignItems: 'center', pt: '5px' }}>
+                    <ExploreOffOutlined />
+                    {t('inline-mini-field-menu.no-autofill-enabled-databases')}
+                  </Box>
+                </MenuItem>
+              ) : (
+                ''
+              )}
+            </MenuList>
           )}
 
           {showLargeTextView && (
-            <ButtonGroup
-              style={{ alignItems: 'center' }}
-              variant="outlined"
-              aria-label="outlined button group"
+            <Box
               sx={{
-                width: props.unlockedDatabaseAvailable ? sizeHandler.getInlineMenuWidth() : '100%',
-                display: 'flex',
-                justifyContent: 'space-between',
+                overflowY: 'auto',
+                width: sizeHandler.getInlineMenuWidth(),
+                maxHeight: sizeHandler.getInlineMenuHeight(props.inlineMenuTruncatedHeight),
+                mt: 1,
+                mb: 1,
               }}
             >
-              <Button
-                sx={{
-                  flexGrow: 1,
-                  fontSize: sizeHandler.getInlineMenuFontSize(),
-                  overflow: 'hidden',
-                  height: '40px',
-                  borderBottomLeftRadius: 15,
-                  borderBottomRightRadius: 15,
-                  border: 'none',
-                  boxShadow: 'none',
-                  '&:hover': {
-                    boxShadow: 'none',
-                    border: 'none',
-                  },
-                }}
-                onClick={handleBackLargetextView}
-                variant="outlined"
-              >
-                <Box
-                  sx={{
-                    alignContent: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    display: 'flex',
-                  }}
-                >
-                  <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer', p: 0.5 }}>
-                    <ArrowCircleLeftOutlinedIcon sx={{ fontSize: sizeHandler.getBottomToolbarIconSize() }} />
-                  </Box>
-
-                  <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>{t('general.back')}</Box>
-                </Box>
-              </Button>
-            </ButtonGroup>
+              <LargeTextView onFillSingleField={props.onFillSingleField} status={props.status} text={largeTextViewString} />
+            </Box>
           )}
 
-          <HideInlineMenu
-            url={props.url}
-            anchorEl={closeButton}
-            open={openHideMenu}
-            onCloseMenu={handleHandleCloseHieMenu}
-            setOpenHideMenu={setOpenHideMenu}
-            hideInlineMenusForAWhile={props.hideInlineMenusForAWhile}
-            notifyAction={props.notifyAction}
-          />
+          {showSearchBar && !showLargeTextView && (
+            <Box>
+              <SearchBar
+                searchMode={SearchMode.InlineMenu}
+                autofocus={true}
+                setSearching={setSearching}
+                setLoading={setLoading}
+                handleSearchChange={bindSearchOrUrlResults}
+                onDismissButon={() => {
+                  setShowSearchBar(false);
+                }}
+              />
+            </Box>
+          )}
 
-          <UnlockDatabasesMenu
-            unlockableDatabases={props.unlockableDatabases}
-            unlockedDatabaseAvailable={props.unlockedDatabaseAvailable}
-            pendingUnlockDatabases={pendingUnlockDatabases}
-            handleUnlockDatabase={handleUnlockDatabase}
-            url={props.url}
-            anchorEl={unlockButton}
-            setOpenMenu={setOpenUnlockDatabasesMenu}
-            open={openUnlockDatabasesMenu}
-            notifyAction={props.notifyAction}
-          />
-        </Box>
+          {(!showSearchBar || (showSearchBar && showLargeTextView)) && (
+            <Box>
+              <Divider />
+
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '2px',
+                  px: '5px',
+                  py: '2px',
+                  color: 'text.secondary',
+                  '& .MuiIconButton-root': { width: 24, height: 24, p: 0, color: 'inherit', borderRadius: '5px' },
+                  '& .MuiSvgIcon-root': { fontSize: 16 },
+                  '& .Mui-focusVisible': { outline: '1px solid currentColor', outlineOffset: '-2px' },
+                }}
+              >
+                {showLargeTextView ? (
+                  <IconButton title={t('general.back')} aria-label={t('general.back')} onClick={handleBackLargetextView}>
+                    <ArrowBackIcon />
+                  </IconButton>
+                ) : (
+                  <>
+                    {props.unlockedDatabaseAvailable && (
+                      <>
+                        <IconButton title={t('general.create')} aria-label={t('general.create')} onClick={handleCreateNewEntry}>
+                          <AddIcon />
+                        </IconButton>
+                        <IconButton title={t('general.search')} aria-label={t('general.search')} onClick={() => setShowSearchBar(true)}>
+                          <SearchIcon />
+                        </IconButton>
+                      </>
+                    )}
+                    {props.unlockableDatabases.length !== 0 && (
+                      <IconButton
+                        title={t('database-list-item.unlock')}
+                        aria-label={t('database-list-item.unlock')}
+                        onClick={handleOpenUnlockDatabasesMenu}
+                      >
+                        {pendingUnlockDatabases.size ? <CircularProgress color="inherit" size={14} /> : <LockOpenIcon />}
+                      </IconButton>
+                    )}
+                    <IconButton sx={{ ml: 'auto' }} title={t('general.dismiss')} aria-label={t('general.dismiss')} onClick={handleOpenHideMenu}>
+                      <CloseIcon />
+                    </IconButton>
+                  </>
+                )}
+              </Box>
+
+              <HideInlineMenu
+                url={props.url}
+                anchorEl={closeButton}
+                open={openHideMenu}
+                onCloseMenu={handleHandleCloseHieMenu}
+                setOpenHideMenu={setOpenHideMenu}
+                hideInlineMenusForAWhile={props.hideInlineMenusForAWhile}
+                notifyAction={props.notifyAction}
+              />
+
+              <UnlockDatabasesMenu
+                unlockableDatabases={props.unlockableDatabases}
+                unlockedDatabaseAvailable={props.unlockedDatabaseAvailable}
+                pendingUnlockDatabases={pendingUnlockDatabases}
+                handleUnlockDatabase={handleUnlockDatabase}
+                url={props.url}
+                anchorEl={unlockButton}
+                setOpenMenu={(open) => {
+                  setOpenUnlockDatabasesMenu(open);
+                  if (!open) props.beforeOpenSubMenu(true, true);
+                }}
+                open={openUnlockDatabasesMenu}
+                notifyAction={props.notifyAction}
+              />
+            </Box>
+          )}
+        </>
       )}
-
       <Snackbar open={popupVisible} autoHideDuration={1000} onClose={handleToastClose} anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}>
         <Alert onClose={handleToastClose} severity="success" sx={{ width: '100%' }}>
           {toastMessage}

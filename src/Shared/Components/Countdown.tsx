@@ -1,6 +1,5 @@
 import { CircularProgress } from '@mui/material';
 import React, { useState, useEffect } from 'react';
-import { Utils } from '../../Utils';
 
 interface CountdownProps {
   seconds: number;
@@ -28,7 +27,7 @@ const Countdown = (props: CountdownProps) => {
 
   const percentage = Math.floor((count / seconds) * 100);
 
-  return <CircularProgress style={{ color: Utils.getEntropyColor(percentage) }} variant="determinate" value={percentage} />;
+  return <CircularProgress size={15} color="inherit" variant="determinate" value={percentage} />;
 };
 
 export default Countdown;

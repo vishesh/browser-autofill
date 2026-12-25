@@ -1,6 +1,6 @@
-import { Typography, Box, Stack, Button, IconButton } from '@mui/material';
+import { Typography, Box, Stack, Button, Divider } from '@mui/material';
 import React from 'react';
-import { HorizontalRuleTwoTone, RocketLaunch, SensorsOff } from '@mui/icons-material';
+import { SensorsOff } from '@mui/icons-material';
 import { NativeAppApi } from '../Messaging/NativeAppApi';
 import { Utils } from '../Utils';
 import { useTranslation } from 'react-i18next';
@@ -13,53 +13,25 @@ function NotRunningPopupComponent({ onRefresh }: NotRunningPopupComponentProps) 
   const [t] = useTranslation('global');
 
   return (
-    <Stack direction="column" justifyContent="center" alignItems="center" spacing={0} minWidth="400px" sx={{ m: 2, width: 300 }}>
-      <Box>
-        <SensorsOff color="disabled" sx={{ fontSize: 60 }} />
-      </Box>
-      <Box>
-        <Typography variant="h5" align="center" sx={{ textOverflow: 'ellipsis', p: 0 }}>
-          {t('not-running-popup-component.title')}
-        </Typography>
-      </Box>
+    <Stack alignItems="center" spacing={1} sx={{ minWidth: 320, maxWidth: 400, p: 2 }}>
+      <SensorsOff color="action" />
+      <Typography variant="subtitle2">{t('not-running-popup-component.title')}</Typography>
       {Utils.isMacintosh() ? (
         <>
+          <Button variant="outlined" onClick={() => onLaunch(onRefresh)}>{t('not-running-popup-component.launch-strongbox')}</Button>
+          <Divider flexItem />
           <Box>
-            <IconButton color="primary" onClick={() => onLaunch(onRefresh)}>
-              <RocketLaunch fontSize="inherit" />
-            </IconButton>
-            <Button onClick={() => onLaunch(onRefresh)}>{t('not-running-popup-component.launch-strongbox')}</Button>
-          </Box>
-          <HorizontalRuleTwoTone sx={{ width: '300px' }} />
-          <Box display="block" sx={{ display: 'flex', flexDirection: 'column' }}>
-            <Box>
-              <Typography variant="h6" align="center" sx={{ textOverflow: 'ellipsis', p: 0 }}>
-                {t('not-running-popup-component.troubleshooting.title')}
-                <br />
-                <Typography variant="body2" align="left" sx={{ textOverflow: 'ellipsis', p: 0 }}>
-                  {t('not-running-popup-component.troubleshooting.message1')}
-                  <br />
-                  {t('not-running-popup-component.troubleshooting.message2')}
-                  <br />
-                  {t('not-running-popup-component.troubleshooting.message3')}
-                  <br />
-                  <p>
-                    <Typography variant="caption" align="left" sx={{ textOverflow: 'ellipsis', p: 0 }}>
-                      {t('not-running-popup-component.troubleshooting.settings-path')}
-                    </Typography>
-                  </p>
-                </Typography>
+            <Typography variant="subtitle2">{t('not-running-popup-component.troubleshooting.title')}</Typography>
+            {[1, 2, 3].map(step => (
+              <Typography key={step} variant="body2" color="text.secondary">
+                {t(`not-running-popup-component.troubleshooting.message${step}`)}
               </Typography>
-            </Box>
+            ))}
+            <Typography variant="caption">{t('not-running-popup-component.troubleshooting.settings-path')}</Typography>
           </Box>
         </>
       ) : (
-        <>
-          <HorizontalRuleTwoTone sx={{ width: '300px' }} />
-          <Typography variant="body2" align="left" sx={{ textOverflow: 'ellipsis', p: 0, pt: '13px' }}>
-            {t('not-running-popup-component.message')}
-          </Typography>
-        </>
+        <Typography variant="body2" color="text.secondary">{t('not-running-popup-component.message')}</Typography>
       )}
     </Stack>
   );

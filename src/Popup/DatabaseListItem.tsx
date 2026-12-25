@@ -28,13 +28,12 @@ export default function DatabaseListItem({ database }: DatabaseListItemProps) {
   };
 
   return (
-    <Paper elevation={18}>
+    <Paper square elevation={0} sx={{ borderBottom: 1, borderColor: 'divider' }}>
       <Box
         display="flex"
         sx={{
-          m: '5px',
+          mx: '5px',
           p: 1,
-          width: '100%',
           height: '100%',
           alignContent: 'center',
           alignItems: 'center',
@@ -52,9 +51,9 @@ export default function DatabaseListItem({ database }: DatabaseListItemProps) {
           <Box display="flex" flexDirection="column" alignContent="center">
             {database.autoFillEnabled ? (
               database.locked ? (
-                <Lock fontSize="medium" color="error" />
+                <Lock fontSize="medium" color="action" />
               ) : (
-                <LockOpen fontSize="medium" color="success" />
+                <LockOpen fontSize="medium" color="action" />
               )
             ) : (
               <Lock fontSize="medium" color="disabled" />
@@ -66,13 +65,13 @@ export default function DatabaseListItem({ database }: DatabaseListItemProps) {
           flexDirection="column"
           flexGrow={1}
           sx={{
-            p: '0',
+            p: '0', minWidth: 0,
             ml: 1,
           }}
         >
           <Box>
             <Typography
-              variant="body1"
+              title={database.nickName} variant="body1"
               sx={{
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',

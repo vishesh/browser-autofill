@@ -37,7 +37,8 @@ export class InlineMiniFieldIcon {
     const icon = document.createElement('div'); 
     icon.style.zIndex = '2147483640';
     icon.style.backgroundImage = 'url(' + browser.runtime.getURL('assets/icons/app-icon-circle.png') + ')';
-    icon.style.filter = disconnected ? 'saturate(0%)' : '';
+    icon.style.filter = 'grayscale(1)';
+    icon.style.opacity = disconnected ? '0.5' : '1';
     icon.style.backgroundSize = 'contain';
     icon.style.position = 'absolute';
 

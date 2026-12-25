@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useCustomStyle } from '../../Contexts/CustomStyleContext';
 import { Box } from '@mui/material';
 import Markdown from 'react-markdown';
@@ -19,7 +19,7 @@ interface Props {
 function CustomMarkDown(props: Props) {
   const { text, onRedirectUrl } = props;
   const { darkMode } = useCustomStyle();
-  const [style, setStyle] = useState();
+  const style = darkMode ? stackoverflowDark : stackoverflowLight;
 
   const onMarkdownClick = (event: any) => {
     event.preventDefault();
@@ -27,14 +27,6 @@ function CustomMarkDown(props: Props) {
       onRedirectUrl(event.target.getAttribute('href'));
     }
   };
-
-  useEffect(() => {
-    if (darkMode) {
-      setStyle(stackoverflowDark);
-    } else {
-      setStyle(stackoverflowLight);
-    }
-  }, [darkMode]);
 
   return (
     <Box onClick={onMarkdownClick}>

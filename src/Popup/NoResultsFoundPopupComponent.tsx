@@ -7,19 +7,19 @@ function NoResultsFoundPopupComponent() {
   const [t] = useTranslation('global');
 
   return (
-    <Paper>
+    <Paper elevation={0} sx={{ py: 2 }}>
       <Stack direction="column" justifyContent="center" alignItems="center" minWidth="200px" spacing={1} sx={{ m: 0 }}>
         <Box display="block">
           <Search
             color="disabled"
             sx={{
-              fontSize: 60,
+              fontSize: 24,
             }}
           />
         </Box>
         <Box>
           <Typography
-            variant="h6"
+            variant="subtitle2"
             align="center"
             sx={{
               textOverflow: 'ellipsis',

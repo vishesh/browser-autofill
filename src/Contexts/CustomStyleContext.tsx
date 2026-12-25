@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { SettingsStore } from '../Settings/SettingsStore';
 import { IframeMessageTypes } from '../Content/Iframe/iframeManager';
 import { Utils } from '../Utils';
-import { tooltipClasses } from '@mui/material';
+import type { ThemeOptions } from '@mui/material/styles';
 import githubMarkdownDarkStyle from '../Shared/Styles/markdown-styles/github-markdown-dark';
 import githubMarkdownLightStyle from '../Shared/Styles/markdown-styles/github-markdown-light';
 import { SizeHandler } from '../SizeHandler';
@@ -67,13 +67,6 @@ export function CustomStyleProvider({ children }: ThemeProviderProps) {
   const [fontSize, setFontSize] = useState(FontSize.medium);
   const [spacing, setSpacing] = useState(Spacing.medium);
 
-  const theme = {
-    palette: { mode: 'light' },
-    spacing: spacing,
-    typography: { htmlFontSize: fontSize as number },
-    components: {},
-  };
-
   React.useEffect(() => {
     initializeStyles();
   }, []);
@@ -89,57 +82,48 @@ export function CustomStyleProvider({ children }: ThemeProviderProps) {
         addColorSchemeTag(false);
       }
     };
-    initializeStyles();
     mediaQuery.addEventListener('change', handleSystemThemeChange);
     return () => {
       mediaQuery.removeEventListener('change', handleSystemThemeChange);
     };
   }, [systemMode]);
 
-  const getCustomStyle = () => {
-    systemMode
-      ? window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? (theme.palette.mode = 'dark')
-        : (theme.palette.mode = 'light')
-      : darkMode
-      ? (theme.palette.mode = 'dark')
-      : (theme.palette.mode = 'light');
+  const isDark = systemMode ? window.matchMedia('(prefers-color-scheme: dark)').matches : darkMode;
 
-    theme.typography.htmlFontSize = parseInt(fontSize.toString());
-    theme.spacing = spacing;
+  useEffect(() => {
+    const style = document.createElement('style');
+    style.textContent = isDark ? githubMarkdownDarkStyle : githubMarkdownLightStyle;
+    document.head.appendChild(style);
+    return () => style.remove();
+  }, [isDark]);
 
-    theme.components = {
-      MuiTooltip: {
-        styleOverrides: {
-          tooltip: {
-            [`.${tooltipClasses.popper}[data-popper-placement*="right"] &`]: {
-              marginLeft: '1px',
-            },
-          },
-        },
-      },
-    };
-
-    
-    let styleElement = document.createElement('style');
-    let cssRules = `
-    ::-webkit-scrollbar {width: 10px;}
-    ::-webkit-scrollbar-track {background: transparent;border-radius: 15px;}
-    ::-webkit-scrollbar-thumb {background:  ${darkMode ? StrongboxColours.scrollbar.thumb.background.dark : StrongboxColours.scrollbar.thumb.background.light};border-radius: 6px;}
-    ::-webkit-scrollbar-thumb:hover {background: ${darkMode ? StrongboxColours.scrollbar.thumb.hover.background.dark : StrongboxColours.scrollbar.thumb.hover.background.light};}`;
-    styleElement.innerHTML = cssRules;
-    styleElement.id = 'custom-scrollbar-style';
-    document.head.appendChild(styleElement);
-
-    
-    styleElement = document.createElement('style');
-    cssRules = darkMode ? githubMarkdownDarkStyle : githubMarkdownLightStyle;
-    styleElement.innerHTML = cssRules;
-    styleElement.id = 'github-markdown-style';
-    document.head.appendChild(styleElement);
-
-    return theme;
-  };
+  const getCustomStyle = (): ThemeOptions => ({
+    palette: {
+      mode: isDark ? 'dark' : 'light',
+      primary: { main: isDark ? '#dadade' : '#49494e' },
+      secondary: { main: isDark ? '#bcbcc2' : '#5d5d63' },
+      background: { default: isDark ? '#242426' : '#f6f6f7', paper: isDark ? '#2d2d30' : '#fdfdfd' },
+    },
+    shape: { borderRadius: 6 },
+    spacing,
+    typography: {
+      fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+      htmlFontSize: Number(fontSize),
+      fontSize: 13,
+      button: { textTransform: 'none', letterSpacing: 'normal' },
+    },
+    components: {
+      MuiButton: { defaultProps: { disableElevation: true, size: 'small' } },
+      MuiIconButton: { defaultProps: { size: 'small' } },
+      MuiTextField: { defaultProps: { size: 'small' } },
+      MuiMenuItem: { defaultProps: { dense: true } },
+      MuiList: { defaultProps: { dense: true } },
+      MuiPaper: { styleOverrides: { root: { backgroundImage: 'none' } } },
+      MuiTab: { styleOverrides: { root: { minHeight: 34, alignItems: 'flex-start', textTransform: 'none', letterSpacing: 'normal' } } },
+      MuiChip: { defaultProps: { size: 'small', variant: 'outlined' } },
+      MuiButtonBase: { styleOverrides: { root: { '&.Mui-focusVisible': { outline: '2px solid currentColor', outlineOffset: -2 } } } },
+    },
+  });
 
   const toggleDarkMode = (isDark: boolean) => {
     setDarkMode(isDark);
@@ -148,6 +132,9 @@ export function CustomStyleProvider({ children }: ThemeProviderProps) {
   };
 
   const switchToSystemMode = () => {
+    const matches = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    setDarkMode(matches);
+    addColorSchemeTag(matches);
     setSystemMode(true);
   };
 
@@ -159,11 +146,8 @@ export function CustomStyleProvider({ children }: ThemeProviderProps) {
       case LightOrDarkAppearance.dark:
       case LightOrDarkAppearance.light:
         toggleDarkMode(stored.lightOrDarkAppearance == LightOrDarkAppearance.dark);
-        addColorSchemeTag(stored.lightOrDarkAppearance == LightOrDarkAppearance.dark);
         break;
       case LightOrDarkAppearance.system:
-        toggleDarkMode(window.matchMedia('(prefers-color-scheme: dark)').matches);
-        addColorSchemeTag(window.matchMedia('(prefers-color-scheme: dark)').matches);
         switchToSystemMode();
         break;
     }

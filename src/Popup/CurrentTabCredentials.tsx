@@ -6,12 +6,11 @@ import { useEffect, useState } from 'react';
 import CredentialsListItem from './CredentialsListItem';
 import NoResultsFoundPopupComponent from './NoResultsFoundPopupComponent';
 import { BackgroundManager } from '../Background/BackgroundManager';
-import { Box, Button, CircularProgress, Grid, Paper, Typography } from '@mui/material';
+import { Box, IconButton, CircularProgress, Typography } from '@mui/material';
 import SearchBar, { SearchMode } from '../Shared/Components/SearchBar';
-import { GroupedVirtuoso } from 'react-virtuoso';
 import { useTranslation } from 'react-i18next';
 import CredentialDetails from '../Shared/Components/CredentialDetails';
-import { AddCircle } from '@mui/icons-material';
+import { Add, ArrowBack } from '@mui/icons-material';
 import { WellKnownField } from '../Messaging/Protocol/WellKnownField';
 import { SettingsStore } from '../Settings/SettingsStore';
 import { Settings } from '../Settings/Settings';
@@ -33,8 +32,9 @@ function CurrentTabCredentialsComponent({ showToast, initScrollbars }: CurrentTa
   const [credentialResultsCompleted, setCredentialResultsCompleted] = React.useState(true);
   const [selectedCredential, setSelectedCredential] = useState<AutoFillCredential | null>(null);
   const [settings, setSettings] = React.useState<Settings>(new Settings());
-  const [groupCounts, setGroupCounts] = React.useState<number[]>([]);
-  const [groups, setGroups] = React.useState<string[]>([]);
+  const generation = React.useRef(0);
+  const fetchingPage = React.useRef(false);
+  const list = React.useRef<HTMLDivElement>(null);
 
   const [t] = useTranslation('global');
 
@@ -54,82 +54,41 @@ function CurrentTabCredentialsComponent({ showToast, initScrollbars }: CurrentTa
   };
 
   const getNext = async () => {
-    const updated = searchQuery ? await search(searchQuery, credentials.length) : await getCredentialsForCurrentUrl(credentials.length);
-
-    if (updated) {
-      
-      
-      
-      
-      
-      
-      
-
-      if (updated.length > 0) {
-        setCredentials([...credentials, ...updated]);
-
-        calculateGroupsSoFar([...credentials, ...updated]);
-      } else {
-        setCredentialResultsCompleted(true);
+    if (fetchingPage.current || credentialResultsCompleted || loading) return;
+    fetchingPage.current = true;
+    const request = generation.current;
+    try {
+      const page = (searchQuery ? await search(searchQuery, credentials.length) : await getCredentialsForCurrentUrl(credentials.length)) ?? [];
+      if (request === generation.current) {
+        setCredentials((previous) => [...previous, ...page]);
+        setCredentialResultsCompleted(page.length < nativeAppApi.credentialResultsPageSize);
       }
-    } else {
-      
+    } finally {
+      if (request === generation.current) fetchingPage.current = false;
     }
   };
 
-  const bindSearchOrUrlResults = async (searchText = '') => {
-    const trimmed = searchText.trim();
-
+  const bindSearchOrUrlResults = async (text = '') => {
+    const request = ++generation.current;
+    const query = text.trim();
+    fetchingPage.current = false;
+    setSearchQuery(query);
+    setSearching(Boolean(query));
+    setSelectedCredential(null);
     setLoading(true);
-    setCredentials([]);
-    setGroups([]);
-    setSearchQuery(trimmed);
-
-    if (trimmed != String()) {
-      const results = await search(trimmed);
-
-      setSearching(true);
-      setCredentialResultsCompleted(false);
-      setLoading(false);
-      if (results) {
-        
-        
-        
-        
-        
-        
-        
-
-        setCredentials(results);
-
-        calculateGroupsSoFar(results);
-
-        if (results && results[0]) {
-          setSelectedCredential(results[0]);
-        }
-      } else {
-        
-      }
-    } else {
-      const results = await getCredentialsForCurrentUrl();
-
-      setSearching(false);
-      setLoading(false);
-      if (results) {
-        setCredentials(results);
-
-        calculateGroupsSoFar(results);
-      } else {
-        
-      }
-
-      if (results && results[0]) {
-        setSelectedCredential(results[0]);
-      }
-    }
+    const page = (query ? await search(query) : await getCredentialsForCurrentUrl()) ?? [];
+    if (request !== generation.current) return;
+    setCredentials(page);
+    setCredentialResultsCompleted(page.length < nativeAppApi.credentialResultsPageSize);
+    setLoading(false);
+    if (list.current) list.current.scrollTop = 0;
   };
 
-  const search = async (query: string, skip = 0, take: number = nativeAppApi.credentialResultsPageSize): Promise<AutoFillCredential[] | undefined> => {
+  const search = async (
+    query: string,
+    skip = 0,
+    take: number = nativeAppApi.credentialResultsPageSize,
+  ): Promise<AutoFillCredential[] | undefined> => {
     const response = await NativeAppApi.getInstance().search(query, skip, take);
 
     return response ? response.results : undefined;
@@ -147,20 +106,6 @@ function CurrentTabCredentialsComponent({ showToast, initScrollbars }: CurrentTa
     const response = await NativeAppApi.getInstance().credentialsForUrl(url, skip, take);
 
     return response ? response.results : undefined;
-  };
-
-  const Footer = () => {
-    return credentialResultsCompleted ? null : (
-      <div
-        style={{
-          padding: '2rem',
-          display: 'flex',
-          justifyContent: 'center',
-        }}
-      >
-        <CircularProgress size="1rem" />
-      </div>
-    );
   };
 
   const handleCreateNewEntry = async (): Promise<void> => {
@@ -233,124 +178,100 @@ function CurrentTabCredentialsComponent({ showToast, initScrollbars }: CurrentTa
     return await NativeAppApi.getInstance().getStatus();
   };
 
-  const calculateGroupsSoFar = React.useCallback((creds: AutoFillCredential[]) => {
-    const groups = creds.reduce((collectedGroups: string[], current) => {
-      if (!collectedGroups.includes(current.databaseName)) {
-        collectedGroups.push(current.databaseName);
-      }
+  const grouped = new Map<string, AutoFillCredential[]>();
+  for (const credential of credentials) {
+    const group = grouped.get(credential.databaseName);
+    if (group) group.push(credential);
+    else grouped.set(credential.databaseName, [credential]);
+  }
 
-      return collectedGroups;
-    }, []);
-
-    const groupCounts: number[] = [];
-
-    groups.forEach(group => {
-      const groupCount = creds.filter(cred => cred.databaseName === group).length;
-      groupCounts.push(groupCount);
-    });
-
-    setGroupCounts(groupCounts);
-    setGroups(groups);
-  }, []);
+  const back = () => {
+    const id = selectedCredential?.uuid;
+    setSelectedCredential(null);
+    requestAnimationFrame(() => list.current?.querySelector<HTMLButtonElement>(`[data-credential-id="${CSS.escape(id ?? '')}"]`)?.focus());
+  };
 
   return (
-    <Box sx={{ flexGrow: 1, width: settings.hideCredentialDetailsOnPopup || credentials.length === 0 ? 500 : 700 }}>
-      <Grid container spacing={1}>
-        <Grid item xs={12}>
-          <Box sx={{ textAlign: 'center', p: 2, display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
-            <SearchBar searchMode={SearchMode.Popup} autofocus={true} setSearching={setSearching} setLoading={setLoading} handleSearchChange={handleSearchChange} />
-            {!settings.hideCredentialDetailsOnPopup && (
-              <Button onClick={handleCreateNewEntry} variant="outlined" startIcon={<AddCircle />}>
-                {t('general.create')}
-              </Button>
-            )}
+    <Box sx={{ width: 'max-content', minWidth: '16rem', maxWidth: '22rem', bgcolor: 'background.paper' }}>
+      <Box hidden={Boolean(selectedCredential)}>
+        <Box sx={{ display: 'flex', alignItems: 'center', px: '4px', py: '3px', borderBottom: 1, borderColor: 'divider' }}>
+          <SearchBar
+            searchMode={SearchMode.Popup}
+            autofocus
+            setSearching={setSearching}
+            setLoading={setLoading}
+            handleSearchChange={handleSearchChange}
+          />
+          {!settings.hideCredentialDetailsOnPopup && (
+            <IconButton title={t('general.create')} aria-label={t('general.create')} onClick={handleCreateNewEntry}>
+              <Add fontSize="small" />
+            </IconButton>
+          )}
+        </Box>
+        <Box
+          ref={list}
+          sx={{ maxHeight: '17rem', overflowY: 'auto' }}
+          onScroll={(event) => {
+            const el = event.currentTarget;
+            if (el.scrollHeight - el.scrollTop - el.clientHeight < 24) void getNext();
+          }}
+        >
+          {loading ? (
+            <Box role="status" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1, p: 1 }}>
+              <CircularProgress size={14} />
+              <Typography variant="body2">{t(searching ? 'general.searching' : 'general.loading')}</Typography>
+            </Box>
+          ) : credentials.length === 0 ? (
+            <NoResultsFoundPopupComponent />
+          ) : (
+            Array.from(grouped, ([name, entries]) => (
+              <List component="div" key={name} disablePadding aria-label={name}>
+                <Typography noWrap component="div" variant="caption" color="text.secondary" sx={{ px: '8px', pt: '3px' }}>
+                  {name}
+                </Typography>
+                {entries.map((credential) => (
+                  <CredentialsListItem
+                    key={credential.uuid}
+                    credential={credential}
+                    showActions={!settings.hideCredentialDetailsOnPopup}
+                    onClick={settings.hideCredentialDetailsOnPopup ? onItemClicked : onItemClickedAlternative}
+                  />
+                ))}
+              </List>
+            ))
+          )}
+        </Box>
+      </Box>
+      {selectedCredential && (
+        <Box
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              event.preventDefault();
+              back();
+            }
+          }}
+        >
+          <IconButton autoFocus onClick={back} title={t('general.back')} aria-label={t('general.back')}>
+            <ArrowBack fontSize="small" />
+          </IconButton>
+          <Box sx={{ maxHeight: '20rem', overflowY: 'auto' }}>
+            <CredentialDetails
+              credential={selectedCredential}
+              getStatus={getStatus}
+              onCopyUsername={onCopyUsername}
+              onCopyPassword={onCopyPassword}
+              onCopyTotp={onCopyTotp}
+              onCopy={onCopy}
+              onRedirectUrl={onRedirectUrl}
+              notifyAction={showToast}
+              showTitle
+              showModified
+              allowAutofillField={false}
+              onFillSingleField={() => {}}
+            />
           </Box>
-        </Grid>
-        <Grid item xs={settings.hideCredentialDetailsOnPopup || credentials.length === 0 ? 12 : 4.5}>
-          <Box>
-            <List
-              sx={{
-                minwidth: '200px',
-                overflow: 'hidden',
-                scrollbarWidth: 'none',
-                mt: 0,
-                pt: 0,
-                pb: 0,
-              }}
-            >
-              {!loading ? (
-                credentials.length === 0 ? (
-                  <NoResultsFoundPopupComponent />
-                ) : (
-                  <Box key="parent-div" sx={{ maxHeight: '400px', overflowY: 'auto', pl: 1 }}>
-                    <GroupedVirtuoso
-                      style={{ height: 400 }}
-                      groupCounts={groupCounts}
-                      groupContent={index => {
-                        return (
-                          <Paper elevation={18} style={{ padding: '0.3rem 1rem', boxShadow: 'none' }}>
-                            {groups[index]}
-                          </Paper>
-                        );
-                      }}
-                      endReached={() => {
-                        getNext();
-                      }}
-                      itemContent={index => {
-                        const credential = credentials[index];
-                        return (
-                          <CredentialsListItem
-                            key={credential.uuid}
-                            credential={credential}
-                            showToast={showToast}
-                            onClick={credential => (settings.hideCredentialDetailsOnPopup ? onItemClicked(credential) : onItemClickedAlternative(credential))}
-                            selected={credential.uuid == selectedCredential?.uuid}
-                          />
-                        );
-                      }}
-                      components={{ Footer }}
-                    />
-                  </Box>
-                )
-              ) : (
-                <Box sx={{ height: 400, textAlign: 'center', pt: 5 }}>
-                  <CircularProgress size="1rem" />
-                  <Box>
-                    <Typography color="text.secondary" variant="body1" sx={{ textAlign: 'center' }}>
-                      {searching ? t('general.searching') : t('general.loading')}
-                    </Typography>
-                  </Box>
-                </Box>
-              )}
-            </List>
-          </Box>
-        </Grid>
-        {!settings.hideCredentialDetailsOnPopup && credentials.length != 0 && (
-          <Grid item xs={7.5} sx={{ pr: 1 }}>
-            <Paper sx={{ textAlign: 'center', height: '100%', pb: 0, boxShadow: 'none' }}>
-              {credentials.length > 0 && selectedCredential && (
-                <Box sx={{ maxHeight: 400, overflowY: 'scroll', boxShadow: 'none' }}>
-                  <CredentialDetails
-                    getStatus={getStatus}
-                    onCopyUsername={onCopyUsername}
-                    onCopyPassword={onCopyPassword}
-                    onCopyTotp={onCopyTotp}
-                    onCopy={onCopy}
-                    onRedirectUrl={onRedirectUrl}
-                    notifyAction={showToast}
-                    credential={selectedCredential}
-                    showTitle={true}
-                    showModified={true}
-                    allowAutofillField={false}
-                    onFillSingleField={() => {
-                    }}
-                  ></CredentialDetails>
-                </Box>
-              )}
-            </Paper>
-          </Grid>
-        )}
-      </Grid>
+        </Box>
+      )}
     </Box>
   );
 }

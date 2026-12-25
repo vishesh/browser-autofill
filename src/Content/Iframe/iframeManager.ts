@@ -80,10 +80,11 @@ export class IframeManager {
       
 
       const onMainPageScrolled = () => {
-        if (this.iframeComponentType == IframeComponentTypes.InlineMiniFieldMenu) {
-          const inputRect = this.anchorEl.getBoundingClientRect();
-          this.iframe.style.top = inputRect.bottom + 'px';
-          this.iframe.style.left = inputRect.left + 'px';
+        if (this.iframeComponentType === IframeComponentTypes.InlineMiniFieldMenu) {
+          const anchor = this.anchorEl.getBoundingClientRect();
+          const width = this.iframe.getBoundingClientRect().width;
+          this.iframe.style.left = Math.max(0, Math.min(anchor.left, document.documentElement.clientWidth - width)) + 'px';
+          this.iframe.style.top = anchor.bottom + 'px';
         }
       };
 
@@ -96,6 +97,7 @@ export class IframeManager {
           case IframeMessageTypes.resize: {
             this.iframe.style.width = event.data.data.width;
             this.iframe.style.height = event.data.data.height;
+            onMainPageScrolled();
             break;
           }
           case IframeMessageTypes.backToInlineMiniFieldMenu: {

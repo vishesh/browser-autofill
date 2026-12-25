@@ -1,7 +1,7 @@
 import React from 'react';
 import IconButton from '@mui/material/IconButton';
 
-import { FormControl, InputAdornment, OutlinedInput, InputLabel, Tooltip, Box } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
@@ -34,112 +34,69 @@ function CustomTextBox({
   onRedirect,
 }: CustomTextBoxProps) {
   const [hideText, setHideText] = React.useState(allowConceal);
-  const [isHovered, setIsHovered] = React.useState(false);
   const [t] = useTranslation('global');
+  const fieldId = React.useId();
+  const actions = [
+    {
+      enabled: allowConceal,
+      label: t('general.show-hide'),
+      icon: hideText ? <Visibility /> : <VisibilityOff />,
+      run: () => setHideText((hidden) => !hidden),
+    },
+    { enabled: allowRedirect, label: t('general.launch-url'), icon: <OpenInNewIcon />, run: () => onRedirect?.(value) },
+    { enabled: allowCopy, label: t('general.copy'), icon: <ContentCopyIcon />, run: () => onCopy?.(value) },
+    { enabled: allowAutofill, label: t('general.autofill'), icon: <ContentPasteGoIcon />, run: () => onAutofill?.(value) },
+  ];
 
   return (
-    <FormControl variant="outlined" fullWidth onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}>
-      <InputLabel>{title}</InputLabel>
-      <OutlinedInput
-        sx={{ input: { cursor: allowAutofill ? 'pointer' : 'text' } }}
-        onClick={() => {
-          if (allowAutofill) {
-            
-            onAutofill?.(value);
-          }
+    <Box sx={{ flex: 1, minWidth: 0, textAlign: 'left', py: '3px' }}>
+      <Typography
+        component="label"
+        htmlFor={fieldId}
+        variant="caption"
+        color="text.secondary"
+        sx={{ display: 'block', lineHeight: 1.25, overflowWrap: 'anywhere' }}
+      >
+        {title}
+      </Typography>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '1px',
+          '& input': {
+            flex: 1,
+            minWidth: 0,
+            p: 0,
+            border: 0,
+            background: 'transparent',
+            color: 'inherit',
+            font: 'inherit',
+            textOverflow: 'ellipsis',
+            cursor: allowAutofill ? 'pointer' : 'text',
+          },
+          '& button': { width: 24, height: 24, p: 0 },
+          '& svg': { fontSize: 15 },
         }}
-        readOnly={true}
-        value={value}
-        error={value.length === 0 ? true : false}
-        type={!hideText ? 'text' : 'password'}
-        endAdornment={
-          isHovered && (
-            <>
-              {allowConceal && (
-                <Tooltip title={t('general.show-hide')} placement="top" arrow>
-                  <Box sx={{ pt: 3, pb: 3 }}>
-                    <InputAdornment position="end">
-                      <IconButton
-                        size="small"
-                        aria-label={t('general.show-hide')}
-                        edge="end"
-                        onClick={event => {
-                          event.stopPropagation();
-                          setHideText(hide => !hide);
-                        }}
-                      >
-                        {!hideText ? <VisibilityOff /> : <Visibility />}
-                      </IconButton>
-                    </InputAdornment>
-                  </Box>
-                </Tooltip>
-              )}
-
-              {allowRedirect && (
-                <Tooltip title={t('general.launch-url')} placement="top" arrow>
-                  <Box sx={{ pt: 3, pb: 3 }}>
-                    <InputAdornment position="end">
-                      <IconButton
-                        size="small"
-                        aria-label={t('general.launch-url')}
-                        edge="end"
-                        onClick={event => {
-                          event.stopPropagation();
-                          onRedirect?.(value);
-                        }}
-                      >
-                        <OpenInNewIcon />
-                      </IconButton>
-                    </InputAdornment>
-                  </Box>
-                </Tooltip>
-              )}
-
-              {allowCopy && (
-                <Tooltip title={t('general.copy')} placement="top" arrow>
-                  <Box sx={{ pt: 3, pb: 3 }}>
-                    <InputAdornment position="end">
-                      <IconButton
-                        size="small"
-                        aria-label={t('general.copy')}
-                        edge="end"
-                        onClick={event => {
-                          event.stopPropagation();
-                          onCopy?.(value);
-                        }}
-                      >
-                        <ContentCopyIcon />
-                      </IconButton>
-                    </InputAdornment>
-                  </Box>
-                </Tooltip>
-              )}
-
-              {allowAutofill && (
-                <Tooltip title={t('general.autofill')} placement="top" arrow>
-                  <Box sx={{ pt: 3, pb: 3 }}>
-                    <InputAdornment position="end">
-                      <IconButton
-                        size="small"
-                        aria-label={t('general.autofill')}
-                        edge="end"
-                        onClick={event => {
-                          event.stopPropagation();
-                          onAutofill?.(value);
-                        }}
-                      >
-                        <ContentPasteGoIcon />
-                      </IconButton>
-                    </InputAdornment>
-                  </Box>
-                </Tooltip>
-              )}
-            </>
-          )
-        }
-        label={title}
-      />
-    </FormControl>
+        typography="body2"
+      >
+        <input
+          id={fieldId}
+          size={hideText ? 8 : Math.min(24, Math.max(6, value.length))}
+          readOnly
+          type={hideText ? 'password' : 'text'}
+          value={value}
+          onClick={allowAutofill ? () => onAutofill?.(value) : undefined}
+        />
+        {actions
+          .filter((action) => action.enabled)
+          .map((action) => (
+            <IconButton key={action.label} title={action.label} aria-label={action.label} onClick={action.run}>
+              {action.icon}
+            </IconButton>
+          ))}
+      </Box>
+    </Box>
   );
 }
 

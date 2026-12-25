@@ -43,7 +43,7 @@ function CredentialDetails(props: Props) {
 
   React.useEffect(() => {
     const asyncFunc = async () => {
-      getIcon();
+      if (props.showTitle) getIcon();
       setTotp(getCurrentTotpCode());
 
       const status = await props.getStatus();
@@ -144,10 +144,10 @@ function CredentialDetails(props: Props) {
   };
 
   return (
-    <Card style={{ boxShadow: 'none', padding: '15px' }}>
+    <Card style={{ boxShadow: 'none', padding: '4px 8px' }}>
       {props.showTitle && (
         <CardHeader
-          sx={{ p: 2, pb: 4 }}
+          sx={{ p: '4px 0 6px' }}
           title={
             <Box
               display="flex"
@@ -173,7 +173,7 @@ function CredentialDetails(props: Props) {
                     <CircularProgress style={{ color: 'gray' }} size={20} />
                   </Box>
                 ) : icon ? (
-                  <Box component="img" display="block" sx={{ height: 32, marginRight: '8px' }} alt="Icon" src={icon} />
+                  <Box component="img" display="block" sx={{ height: 24, filter: 'grayscale(1)', marginRight: '8px' }} alt="Icon" src={icon} />
                 ) : (
                   <Box display="block" sx={{ height: 32, mr: '8px' }}>
                     <Badge />
@@ -181,10 +181,10 @@ function CredentialDetails(props: Props) {
                 )}
               </Box>
               <Box sx={{ width: '100%', pr: 1, display: 'flex', alignItems: 'center', cursor: 'pointer' }} onClick={() => onRedirectUrl()}>
-                <Typography variant="h6" sx={{ textAlign: 'left' }}>
+                <Typography variant="subtitle2" sx={{ textAlign: 'left' }}>
                   {credential.title}
                 </Typography>
-                {credential.favourite && <StarIcon sx={{ color: 'yellow', ml: '5px' }} />}
+                {credential.favourite && <StarIcon sx={{ color: 'text.secondary', ml: '5px' }} />}
               </Box>
 
               <Box sx={{ textAlign: 'right' }}>
@@ -199,7 +199,7 @@ function CredentialDetails(props: Props) {
         />
       )}
 
-      <CardContent sx={{ p: 0 }}>
+      <CardContent sx={{ p: 0, '&:last-child': { pb: 0 }, '& > * + *': { borderTop: 1, borderColor: 'divider' } }}>
         {credential.username && (
           <Box sx={{ alignItems: 'center', pt: 1 }}>
             <CustomTextBox
@@ -214,7 +214,7 @@ function CredentialDetails(props: Props) {
         )}
 
         {credential.password && (
-          <Box sx={{ alignItems: 'center', pt: 3 }}>
+          <Box sx={{ alignItems: 'center', pt: 0.5 }}>
             <CustomTextBox
               title={t('create-new-entry-dialog.password')}
               value={credential.password}
@@ -229,7 +229,7 @@ function CredentialDetails(props: Props) {
 
         {totp && (
           <>
-            <Box sx={{ display: 'flex', gap: '3px', alignItems: 'center', pt: 3 }}>
+            <Box sx={{ display: 'flex', gap: '3px', alignItems: 'center', pt: 0.5 }}>
               <Box sx={{ p: 1 }}>
                 <Countdown
                   seconds={30}
@@ -251,7 +251,7 @@ function CredentialDetails(props: Props) {
         )}
 
         {credential.url && (
-          <Box sx={{ display: 'flex', gap: '3px', alignItems: 'center', pt: 3 }}>
+          <Box sx={{ display: 'flex', gap: '3px', alignItems: 'center', pt: 0.5 }}>
             <CustomTextBox
               title={t('create-new-entry-dialog.url')}
               value={credential.url}
@@ -270,7 +270,7 @@ function CredentialDetails(props: Props) {
             {Object.keys(credential.customFields).map(key => {
               const value: any = credential.customFields[key];
               return (
-                <Box key={value.key} sx={{ alignItems: 'center', pt: 3 }}>
+                <Box key={value.key} sx={{ alignItems: 'center', pt: 0.5 }}>
                   <CustomTextBox
                     key={value.key}
                     title={value.key}
@@ -288,45 +288,45 @@ function CredentialDetails(props: Props) {
         )}
 
         {credential.modified && props.showModified && (
-          <Box sx={{ pt: 3, display: 'flex', alignItems: 'row' }}>
-            <Typography variant="subtitle2" color="text.secondary" sx={{ pt: 0, pl: 0.5, textAlign: 'left', fontFamily: '"Roboto","Helvetica","Arial",sans-serif' }}>
+          <Box sx={{ pt: 0.5, display: 'flex', alignItems: 'row' }}>
+            <Typography variant="subtitle2" color="text.secondary" sx={{ pt: 0, pl: 0.5, textAlign: 'left' }}>
               {t('create-new-entry-dialog.modified-date')}:
             </Typography>
 
-            <Typography variant="subtitle2" color="text.secondary" sx={{ m: 0, pl: 0.5, textAlign: 'left', fontFamily: '"Roboto","Helvetica","Arial",sans-serif' }}>
+            <Typography variant="subtitle2" color="text.secondary" sx={{ m: 0, pl: 0.5, textAlign: 'left' }}>
               {credential.modified}
             </Typography>
           </Box>
         )}
 
         {credential.tags.length > 0 && (
-          <Box sx={{ pt: 3 }}>
+          <Box sx={{ pt: 0.5 }}>
             <Typography
               variant="subtitle2"
               sx={{
                 pl: 0,
                 textAlign: 'left',
-                fontFamily: '"Roboto","Helvetica","Arial",sans-serif',
+                fontFamily: 'inherit',
               }}
             >
               {t('current-tab-credentials.tags')}
             </Typography>
             <Box sx={{ textAlign: 'left', p: 2 }}>
               {credential.tags.map((tag: string) => (
-                <Chip key={tag} sx={{ m: 1, borderRadius: '5px  ' }} label={tag} color="primary" />
+                <Chip key={tag} sx={{ m: 1, borderRadius: '5px' }} label={tag} color="primary" />
               ))}
             </Box>
           </Box>
         )}
 
         {credential.notes && !markdownNotes && (
-          <Box sx={{ pt: 3 }}>
-            <TextField sx={{ width: '100%' }} id="outlined-multiline-static" label={t('current-tab-credentials.notes')} multiline rows={4} defaultValue={credential.notes} />
+          <Box sx={{ pt: 0.5 }}>
+            <TextField sx={{ width: '100%' }} id="outlined-multiline-static" label={t('current-tab-credentials.notes')} multiline minRows={1} maxRows={4} value={credential.notes} InputProps={{ readOnly: true }} />
           </Box>
         )}
 
         {credential.notes && markdownNotes && (
-          <Box sx={{ pt: 3 }}>
+          <Box sx={{ pt: 0.5 }}>
             <Box sx={{ display: 'flex', alignItems: 'row', justifyContent: 'space-between' }}>
               <Typography
                 variant="subtitle2"
@@ -334,7 +334,7 @@ function CredentialDetails(props: Props) {
                   pt: 0,
                   pl: 0,
                   textAlign: 'left',
-                  fontFamily: '"Roboto","Helvetica","Arial",sans-serif',
+                  fontFamily: 'inherit',
                   display: 'flex',
                   alignItems: 'center',
                 }}

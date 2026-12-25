@@ -1,31 +1,23 @@
 import * as React from 'react';
-import Avatar from '@mui/material/Avatar';
+import { CustomStyleProvider, useCustomStyle } from '../Contexts/CustomStyleContext';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
-import ListItemAvatar from '@mui/material/ListItemAvatar';
-import ListItemText from '@mui/material/ListItemText';
 import DialogTitle from '@mui/material/DialogTitle';
 import Dialog from '@mui/material/Dialog';
-import PersonIcon from '@mui/icons-material/Person';
-import AddIcon from '@mui/icons-material/Add';
-import { blue } from '@mui/material/colors';
 import { ListSubheader } from '@mui/material';
 import NoResultsFoundPopupComponent from '../Popup/NoResultsFoundPopupComponent';
 import { AutoFillCredential } from '../Messaging/Protocol/AutoFillCredential';
 import CredentialsListItem from '../Popup/CredentialsListItem';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 
+import { SettingsStore } from '../Settings/SettingsStore';
 import CssBaseline from '@mui/material/CssBaseline';
 
 
-import '@fontsource/roboto/300.css';
-import '@fontsource/roboto/400.css';
-import '@fontsource/roboto/500.css';
-import '@fontsource/roboto/700.css';
 
 const emails = ['username@gmail.com', 'user02@gmail.com'];
 
-const darkTheme = createTheme({ palette: { mode: 'dark' } });
+
 
 export interface SimpleDialogProps {
   open: boolean;
@@ -46,11 +38,14 @@ function SimpleDialog(props: SimpleDialogProps) {
     fillCredential(credential);
     onClose('email');
   }
-  const showToast = () => {
-  };
+  const { getCustomStyle } = useCustomStyle();
+  const [showActions, setShowActions] = React.useState(false);
+  React.useEffect(() => {
+    SettingsStore.getSettings().then(settings => setShowActions(!settings.hideCredentialDetailsOnPopup));
+  }, []);
 
   return (
-    <ThemeProvider theme={darkTheme}>
+    <ThemeProvider theme={createTheme(getCustomStyle())}>
       <CssBaseline />
       <Dialog onClose={handleClose} open={open}>
         <DialogTitle>Select Credential</DialogTitle>
@@ -61,20 +56,13 @@ function SimpleDialog(props: SimpleDialogProps) {
           ) : (
             <div>
               {[...groupedCredentials.keys()].map(databaseName => (
-                <div>
-                  <ListSubheader key={databaseName} sx={{ lineHeight: '20px' }}>
+                <div key={databaseName}>
+                  <ListSubheader sx={{ lineHeight: '20px' }}>
                     {databaseName}
                   </ListSubheader>
                   {(groupedCredentials.get(databaseName) || []).map(credential => (
-                    <ListItem sx={{ mb: '3px', mt: '3px' }} disableGutters disablePadding button key={credential.uuid} onClick={() => handleListItemClick(credential)}>
-                      <CredentialsListItem
-                        credential={credential}
-                        showToast={showToast}
-                        onClick={() => {
-                          return;
-                        }}
-                        selected={false}
-                      />
+                    <ListItem key={credential.uuid} disableGutters disablePadding sx={{ display: 'block' }}>
+                      <CredentialsListItem credential={credential} showActions={showActions} onClick={handleListItemClick} />
                     </ListItem>
                   ))}
                 </div>
@@ -83,26 +71,6 @@ function SimpleDialog(props: SimpleDialogProps) {
           )}
         </List>
 
-        {/* <List sx={{ pt: 0 }}>
-                {emails.map((email) => (
-                    <ListItem button onClick={() => handleListItemClick(email)} key={email}>
-                        <ListItemAvatar>
-                            <Avatar sx={{ bgcolor: blue[100], color: blue[600] }}>
-                                <PersonIcon />
-                            </Avatar>
-                        </ListItemAvatar>
-                        <ListItemText primary={email} />
-                    </ListItem>
-                ))}
-                <ListItem autoFocus button onClick={() => handleListItemClick('addAccount')}>
-                    <ListItemAvatar>
-                        <Avatar>
-                            <AddIcon />
-                        </Avatar>
-                    </ListItemAvatar>
-                    <ListItemText primary="Add account" />
-                </ListItem>
-            </List> */}
       </Dialog>
     </ThemeProvider>
   );
@@ -123,8 +91,8 @@ export default function SelectCredentialComponent(props: SelectCredentialCompone
   };
 
   return (
-    <div>
+    <CustomStyleProvider>
       <SimpleDialog selectedValue={selectedValue} open={open} onClose={handleClose} groupedCredentials={props.groupedCredentials} fillCredential={props.fillCredential} />
-    </div>
+    </CustomStyleProvider>
   );
 }

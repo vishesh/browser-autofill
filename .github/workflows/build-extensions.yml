@@ -1,0 +1,59 @@
+name: Build browser extensions
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: firefox
+            extension: xpi
+          - browser: chrome
+            extension: zip
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npm run build:${{ matrix.browser }}
+      - name: Validate and package
+        working-directory: dist/${{ matrix.browser }}
+        env:
+          BROWSER: ${{ matrix.browser }}
+          PACKAGE: strongbox-${{ matrix.browser }}.${{ matrix.extension }}
+        run: |
+          node <<'JS'
+          const fs = require('node:fs');
+          const manifest = require('./manifest.json');
+          const firefox = process.env.BROWSER === 'firefox';
+          if (manifest.manifest_version !== (firefox ? 2 : 3)) {
+            throw new Error('Unexpected manifest version for ' + process.env.BROWSER);
+          }
+          const action = firefox ? manifest.browser_action : manifest.action;
+          const background = firefox ? manifest.background.scripts : [manifest.background.service_worker];
+          const content = manifest.content_scripts.flatMap(entry => [...entry.js, ...entry.css]);
+          for (const path of [action.default_popup, 'iframe.html', ...Object.values(manifest.icons), ...background, ...content]) {
+            if (!fs.statSync(path).size) throw new Error('Empty resource: ' + path);
+          }
+          JS
+          zip -qr "../$PACKAGE" .
+          unzip -tq "../$PACKAGE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strongbox-${{ matrix.browser }}
+          path: dist/strongbox-${{ matrix.browser }}.${{ matrix.extension }}
+          if-no-files-found: error
+          compression-level: 0
