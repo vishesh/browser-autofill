@@ -9,6 +9,7 @@ const webpack = require('webpack');
 const sourcePath = path.join(__dirname, 'src');
 const destPath = path.join(__dirname, 'dist');
 const targetBrowser = process.env.TARGET_BROWSER;
+const firefoxHost = require('./native-messaging/com.vishesh.strongbox_autofill.json');
 
 const prod = process.env.NODE_ENV === 'production';
 
@@ -60,6 +61,7 @@ module.exports = {
       filename: 'iframe.html',
     }),
     new webpack.DefinePlugin({
+      'process.env.NATIVE_HOST_NAME': JSON.stringify(targetBrowser === 'firefox' ? firefoxHost.name : 'com.markmcguill.strongbox'),
       'process.env.VERSION': JSON.stringify(process.env.npm_package_version),
     }),
     new MiniCssExtractPlugin(),

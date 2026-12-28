@@ -4,6 +4,20 @@ Strongbox Browser AutoFill Extension official distributions can be found on the 
 - Chrome/Chromium: https://chrome.google.com/webstore/detail/strongbox-autofill/mnilpkfepdibngheginihjpknnopchbn
 - Firefox: https://addons.mozilla.org/firefox/addon/strongbox-autofill/
 
+## Firefox fork on macOS
+
+This fork has its own Firefox add-on ID. Strongbox registers its helper for the official add-on, so the fork needs a separate [native messaging manifest](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_manifests) on each Mac. Mozilla signing doesn't install that file.
+
+Install Strongbox in `/Applications`, enable browser integration, and install the signed Firefox fork. From the repository root, run this once as the macOS user who uses Firefox. You can rerun it safely. No `sudo` or Node.js is needed.
+
+```sh
+./native-messaging/install.sh
+```
+
+Open Strongbox and reopen the Firefox toolbar popup. If it still reports that Strongbox isn't running, restart Firefox.
+
+The script registers Strongbox's `afproxy` helper for this fork's ID only. To revoke access, remove `~/Library/Application Support/Mozilla/NativeMessagingHosts/com.vishesh.strongbox_autofill.json`. Leave Strongbox's own `com.markmcguill.strongbox.json` in place.
+
 # Localization - Help Wanted
 If you would like to see Strongbox translated into your language just get in touch (support@strongboxsafe.com) and we'll get you access to our localization platform. Localization and translation is managed through the parallel Babel project. This is managed under the MIT licence to avoid issues with the Apple's App Store and ownership:
 

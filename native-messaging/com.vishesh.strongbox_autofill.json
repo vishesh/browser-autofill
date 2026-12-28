@@ -1,0 +1,7 @@
+{
+  "name": "com.vishesh.strongbox_autofill",
+  "description": "Strongbox AutoFill (Vishesh’s fork)",
+  "path": "/Applications/Strongbox.app/Contents/MacOS/afproxy",
+  "type": "stdio",
+  "allowed_extensions": ["{2f9042fb-0016-4906-8943-ae3251c67b48}"]
+}

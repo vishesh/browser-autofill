@@ -1,6 +1,6 @@
 {
   "manifest_version": 2,
-  "name": "Strongbox AutoFill",
+  "name": "Strongbox AutoFill (Vishesh’s fork)",
   "version": "1.2.3",
   "icons": {
     "128": "assets/icons/app-icon-blue-128.png"
@@ -22,7 +22,11 @@
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "strongbox@phoebecode.com"
+      "id": "{2f9042fb-0016-4906-8943-ae3251c67b48}",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": ["authenticationInfo", "browsingActivity", "websiteContent", "searchTerms"]
+      }
     }
   },
   "browser_action": {
@@ -30,7 +34,7 @@
     "default_icon": {
       "128": "assets/icons/app-icon-blue-128.png"
     },
-    "default_title": "Strongbox",
+    "default_title": "Strongbox AutoFill (Vishesh’s fork)",
     "default_popup": "popup.html"
   },
   "web_accessible_resources": [
