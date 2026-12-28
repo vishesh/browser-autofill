@@ -33,7 +33,6 @@ export interface InlineMiniFieldMenuProps {
   url: string;
   inlineMenuTruncatedHeight: string | null;
   unlockedDatabaseAvailable: boolean;
-  showCreateNew: boolean;
   credentials: AutoFillCredential[];
   getCredentials: (skip: number, take: number) => Promise<AutoFillCredential[]>;
   onCreateNewEntry: () => void;
@@ -87,10 +86,6 @@ export default function InlineMiniFieldMenu(props: InlineMiniFieldMenuProps) {
   React.useEffect(() => {
     bindSearchOrUrlResults();
   }, []);
-
-  React.useEffect(() => {
-    setPendingUnlockDatabases(new Set());
-  }, [props]);
 
   React.useEffect(() => {
     let active = true;
@@ -186,14 +181,14 @@ export default function InlineMiniFieldMenu(props: InlineMiniFieldMenuProps) {
   };
 
   const handleUnlockDatabase = async (databaseUuid: string) => {
-    pendingUnlockDatabases.add(databaseUuid);
-    setPendingUnlockDatabases(new Set(pendingUnlockDatabases));
-
-    const unlockResponse = await props.onUnlockDatabase(databaseUuid);
-
-    if (unlockResponse?.success) {
-      props.refreshInlineMenu();
-    } else {
+    if (pendingUnlockDatabases.size) return;
+    setPendingUnlockDatabases(new Set([databaseUuid]));
+    try {
+      const unlockResponse = await props.onUnlockDatabase(databaseUuid);
+      if (unlockResponse?.success) props.refreshInlineMenu();
+    } catch {
+      // A disconnected background process can reject the request. Leave the menu available for retry.
+    } finally {
       setPendingUnlockDatabases(new Set());
     }
   };
@@ -381,10 +376,38 @@ export default function InlineMiniFieldMenu(props: InlineMiniFieldMenuProps) {
       ) : (
         <>
           {!showLargeTextView && (
-            <MenuList autoFocusItem={false} disabledItemsFocusable={true} sx={{ pb: 0, pt: 0 }}>
-              {!loading ? (
+            <MenuList
+              autoFocusItem={false}
+              disabledItemsFocusable={true}
+              sx={{
+                py: 0,
+                ...(!props.unlockedDatabaseAvailable && {
+                  maxHeight: `max(40px, ${sizeHandler.getInlineMenuHeight(props.inlineMenuTruncatedHeight)})`,
+                  overflowY: 'auto',
+                }),
+              }}
+            >
+              {!props.unlockedDatabaseAvailable ? (
+                props.unlockableDatabases.map(database => (
+                  <MenuItem
+                    key={database.uuid}
+                    disabled={pendingUnlockDatabases.size > 0}
+                    onClick={() => handleUnlockDatabase(database.uuid)}
+                    sx={{ gap: '8px', mx: '3px', my: '2px', px: '8px', borderRadius: '6px' }}
+                  >
+                    {pendingUnlockDatabases.has(database.uuid) ? (
+                      <CircularProgress color="inherit" size={16} />
+                    ) : (
+                      <LockOpenIcon sx={{ fontSize: 16 }} />
+                    )}
+                    <Typography variant="body2" noWrap title={database.nickName}>
+                      {t('inline-mini-field-menu.unlock', { database: database.nickName })}
+                    </Typography>
+                  </MenuItem>
+                ))
+              ) : !loading ? (
                 <Box>
-                  {credentials.length === 0 && props.unlockedDatabaseAvailable && (
+                  {credentials.length === 0 && (
                     <Box>
                       <MenuItem disabled dense>
                         <Box sx={{ display: 'flex', gap: '12px', alignItems: 'center', pb: 1, pt: 1 }}>
@@ -442,15 +465,13 @@ export default function InlineMiniFieldMenu(props: InlineMiniFieldMenuProps) {
                 </div>
               )}
 
-              {!props.showCreateNew && props.unlockableDatabases.length == 0 && credentials.length === 0 ? (
+              {!props.unlockedDatabaseAvailable && props.unlockableDatabases.length === 0 && (
                 <MenuItem disabled dense>
                   <Box sx={{ display: 'flex', gap: '12px', alignItems: 'center', pt: '5px' }}>
                     <ExploreOffOutlined />
                     {t('inline-mini-field-menu.no-autofill-enabled-databases')}
                   </Box>
                 </MenuItem>
-              ) : (
-                ''
               )}
             </MenuList>
           )}
@@ -517,7 +538,7 @@ export default function InlineMiniFieldMenu(props: InlineMiniFieldMenuProps) {
                         </IconButton>
                       </>
                     )}
-                    {props.unlockableDatabases.length !== 0 && (
+                    {props.unlockedDatabaseAvailable && props.unlockableDatabases.length !== 0 && (
                       <IconButton
                         title={t('database-list-item.unlock')}
                         aria-label={t('database-list-item.unlock')}

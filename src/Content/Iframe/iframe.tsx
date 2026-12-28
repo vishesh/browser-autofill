@@ -81,19 +81,17 @@ async function buildInlineMiniFieldMenu(mainPageInformation: MainPageInformation
   const nativeAppApi = NativeAppApi.getInstance();
 
   const status = await contentScriptManager.getStatus();
-  const showCreateNew = status?.serverSettings?.supportsCreateNew ?? false;
-  const unlockedDatabaseAvailable = status ? status.databases.filter(database => database.autoFillEnabled && !database.locked).length != 0 : false;
+  const unlockedDatabaseAvailable = status?.databases.some(database => database.autoFillEnabled && !database.locked) ?? false;
 
   const unlockableDatabases = await contentScriptManager.getUnlockableDatabases(status);
 
-  const credentials = status == null ? [] : (await contentScriptManager.getCredentials(0, nativeAppApi.credentialResultsPageSize)) ?? [];
+  const credentials = unlockedDatabaseAvailable ? (await contentScriptManager.getCredentials(0, nativeAppApi.credentialResultsPageSize)) ?? [] : [];
 
   const menuComponent = React.createElement(InlineMiniFieldMenu, {
     status,
     url: mainPageInformation.url,
     inlineMenuTruncatedHeight: mainPageInformation.inlineMenuTruncatedHeight,
     unlockedDatabaseAvailable,
-    showCreateNew: showCreateNew && unlockedDatabaseAvailable,
     credentials,
     unlockableDatabases: unlockableDatabases,
     getCredentials: async (skip: number, take: number) => {
