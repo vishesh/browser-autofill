@@ -77,6 +77,12 @@
     "tags": "Tags",
     "notes": "Notes"
   },
+  "login-fields": {
+    "remember-username": "Bu kullanıcı adı alanını hatırla",
+    "remember-password": "Bu parola alanını hatırla",
+    "forget": "Bu sayfadaki giriş alanlarını unut",
+    "error": "Giriş alanları güncellenemedi."
+  },
   "database-list-item": {
     "lock": "Kilitle",
     "locked": "Kilitli",

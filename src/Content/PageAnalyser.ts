@@ -1,23 +1,29 @@
+import browser from 'webextension-polyfill';
+import { loginFieldKey, readLoginFields } from '../Settings/LoginFields';
+import { resolveLoginFields } from './RememberedFields';
+
 export interface InputVisibilityResult {
   input: HTMLInputElement;
   isVisible: boolean;
 }
 
 export class PageAnalyser {
-  static async getAllUsernameInputs(): Promise<HTMLInputElement[]> {
-    const all = await this.getAllInputs();
+  static async getLoginInputs() {
+    if (window === window.top) {
+      const key = await loginFieldKey(location.href, browser.extension.inIncognitoContext ?? false);
+      const saved = await readLoginFields(key);
+      if (saved) {
+        const inputs = await resolveLoginFields(saved, input => this.isUsernameInput(input));
+        return { ...inputs, remembered: true };
+      }
+    }
 
-    const result = all.filter(input => PageAnalyser.isUsernameInput(input));
-
-    return result;
-  }
-
-  static async getAllPasswordInputs(): Promise<HTMLInputElement[]> {
-    const all = await this.getAllInputs();
-
-    const result = all.filter(input => PageAnalyser.isPasswordInput(input));
-
-    return result;
+    const inputs = await this.getAllInputs();
+    return {
+      usernames: inputs.filter(input => this.isUsernameInput(input)),
+      passwords: inputs.filter(input => this.isPasswordInput(input)),
+      remembered: false,
+    };
   }
 
   static async getAllInputs(): Promise<HTMLInputElement[]> {

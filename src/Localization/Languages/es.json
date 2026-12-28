@@ -77,6 +77,12 @@
     "tags": "Etiquetas",
     "notes": "Notas"
   },
+  "login-fields": {
+    "remember-username": "Recordar este campo de usuario",
+    "remember-password": "Recordar este campo de contraseña",
+    "forget": "Olvidar los campos de acceso de esta página",
+    "error": "No se pudieron actualizar los campos de acceso."
+  },
   "database-list-item": {
     "lock": "Bloquear",
     "locked": "Bloqueado",

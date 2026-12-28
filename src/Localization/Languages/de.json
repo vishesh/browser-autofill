@@ -77,6 +77,12 @@
     "tags": "Schlagwörter",
     "notes": "Notizen"
   },
+  "login-fields": {
+    "remember-username": "Dieses Benutzernamenfeld merken",
+    "remember-password": "Dieses Passwortfeld merken",
+    "forget": "Anmeldefelder dieser Seite vergessen",
+    "error": "Anmeldefelder konnten nicht aktualisiert werden."
+  },
   "database-list-item": {
     "lock": "Sperren",
     "locked": "Gesperrt",

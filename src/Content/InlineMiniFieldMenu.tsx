@@ -1,7 +1,7 @@
 import * as React from 'react';
 import MenuItem from '@mui/material/MenuItem';
 import { AutoFillCredential } from '../Messaging/Protocol/AutoFillCredential';
-import { Alert, Box, IconButton, CircularProgress, Divider, MenuList, Paper, Snackbar, Typography } from '@mui/material';
+import { Alert, Box, Button, IconButton, CircularProgress, Divider, MenuList, Paper, Snackbar, Typography } from '@mui/material';
 
 import { LastKnownDatabasesItem, Settings } from '../Settings/Settings';
 import { ExploreOffOutlined, SearchOff } from '@mui/icons-material';
@@ -539,13 +539,14 @@ export default function InlineMiniFieldMenu(props: InlineMiniFieldMenuProps) {
                       </>
                     )}
                     {props.unlockedDatabaseAvailable && props.unlockableDatabases.length !== 0 && (
-                      <IconButton
-                        title={t('database-list-item.unlock')}
-                        aria-label={t('database-list-item.unlock')}
+                      <Button
+                        color="inherit"
+                        sx={{ height: 24, minWidth: 0, gap: '4px', py: 0, whiteSpace: 'nowrap' }}
                         onClick={handleOpenUnlockDatabasesMenu}
                       >
                         {pendingUnlockDatabases.size ? <CircularProgress color="inherit" size={14} /> : <LockOpenIcon />}
-                      </IconButton>
+                        {t('database-list-item.unlock')}
+                      </Button>
                     )}
                     <IconButton sx={{ ml: 'auto' }} title={t('general.dismiss')} aria-label={t('general.dismiss')} onClick={handleOpenHideMenu}>
                       <CloseIcon />

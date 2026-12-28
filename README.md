@@ -27,6 +27,12 @@ npm ci --legacy-peer-deps
 
 `--sign` submits the built extension to Mozilla for unlisted signing. It sets the version only in the build and saves the result as `dist/strongbox-firefox-signed.xpi`. Run `./install-firefox.sh` with no arguments to reopen that package without submitting another build.
 
+### Remember login fields
+
+If Strongbox finds the account but misses an input, focus the password box on the page and open the Strongbox toolbar popup. Under **Matches**, choose **Remember this password field**. Repeat for the username if needed. Use **Forget login fields on this page** to reset both choices.
+
+Choices apply to the same HTTPS origin and path, ignoring query strings and fragments. They are stored locally as hashes of page and field identifiers. Field values are never saved by this feature. The controls require a uniquely identifiable, visible input in the main document outside private browsing. Only masked password inputs can be remembered as passwords. If a remembered field disappears or becomes ambiguous, Strongbox skips it.
+
 ### Repair the Strongbox connection
 
 If the signed fork is already installed, run `./native-messaging/install.sh` to register just the [native messaging manifest](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_manifests). Open Strongbox and reopen the Firefox toolbar popup. If it still reports that Strongbox isn't running, restart Firefox.

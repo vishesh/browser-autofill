@@ -1,57 +1,29 @@
 import { AutoFillCredential } from '../Messaging/Protocol/AutoFillCredential';
 import { PageAnalyser } from './PageAnalyser';
+import { fieldRole, isUsable } from './RememberedFields';
 
 export class AutoFiller {
   async doIt(credential: AutoFillCredential, inlineFieldInitiator: HTMLInputElement | null = null, inlineFieldInitiatorIsPassword = false, fillMultiple = false): Promise<boolean> {
-    
+    const { usernames, passwords, remembered } = await PageAnalyser.getLoginInputs();
+    if (remembered && inlineFieldInitiator && ![...usernames, ...passwords].includes(inlineFieldInitiator)) {
+      return false;
+    }
 
-    
-
-    const usernames = await PageAnalyser.getAllUsernameInputs();
-    const passwords = await PageAnalyser.getAllPasswordInputs();
-
+    const userTargets = inlineFieldInitiator && !inlineFieldInitiatorIsPassword ? [inlineFieldInitiator] : usernames;
+    const passTargets = inlineFieldInitiator && inlineFieldInitiatorIsPassword ? [inlineFieldInitiator] : passwords;
     let filledSomething = false;
-
-    
-
-    if (inlineFieldInitiator !== null && !inlineFieldInitiatorIsPassword) {
-      this.fillFieldAndAnimate(inlineFieldInitiator, credential.username);
+    for (const input of userTargets) {
+      if (remembered && (!isUsable(input) || fieldRole(input) !== 'username')) continue;
+      this.fillFieldAndAnimate(input, credential.username);
       filledSomething = true;
-    } else {
-
-      if (usernames.length === 0) {
-      }
-
-      for (const usernameField of usernames) {
-        this.fillFieldAndAnimate(usernameField, credential.username);
-        filledSomething = true;
-
-        if (!fillMultiple) {
-          break;
-        }
-      }
+      if (!fillMultiple) break;
     }
-
-    
-
-    if (inlineFieldInitiator !== null && inlineFieldInitiatorIsPassword) {
-      this.fillFieldAndAnimate(inlineFieldInitiator, credential.password);
+    for (const input of passTargets) {
+      if (remembered && (!isUsable(input) || fieldRole(input) !== 'password')) continue;
+      this.fillFieldAndAnimate(input, credential.password);
       filledSomething = true;
-    } else {
-
-      if (passwords.length === 0) {
-      }
-
-      for (const passwordField of passwords) {
-        this.fillFieldAndAnimate(passwordField, credential.password);
-        filledSomething = true;
-
-        if (!fillMultiple) {
-          break;
-        }
-      }
+      if (!fillMultiple) break;
     }
-
     return filledSomething;
   }
 

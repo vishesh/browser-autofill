@@ -77,6 +77,12 @@
     "tags": "Tags",
     "notes": "Notes"
   },
+  "login-fields": {
+    "remember-username": "Remember this username field",
+    "remember-password": "Remember this password field",
+    "forget": "Forget login fields on this page",
+    "error": "Could not update login fields."
+  },
   "database-list-item": {
     "lock": "Lock",
     "locked": "Locked",

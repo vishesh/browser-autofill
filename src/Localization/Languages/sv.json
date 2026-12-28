@@ -77,6 +77,12 @@
     "tags": "Taggar",
     "notes": "Anteckningar"
   },
+  "login-fields": {
+    "remember-username": "Kom ihåg detta användarnamnsfält",
+    "remember-password": "Kom ihåg detta lösenordsfält",
+    "forget": "Glöm inloggningsfälten på den här sidan",
+    "error": "Det gick inte att uppdatera inloggningsfälten."
+  },
   "database-list-item": {
     "lock": "Lås",
     "locked": "Låst",

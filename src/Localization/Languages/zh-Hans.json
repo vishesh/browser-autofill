@@ -77,6 +77,12 @@
     "tags": "标签",
     "notes": "备注"
   },
+  "login-fields": {
+    "remember-username": "记住此用户名字段",
+    "remember-password": "记住此密码字段",
+    "forget": "忘记此页面的登录字段",
+    "error": "无法更新登录字段。"
+  },
   "database-list-item": {
     "lock": "锁定",
     "locked": "已锁定",

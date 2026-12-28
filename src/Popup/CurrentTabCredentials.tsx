@@ -4,6 +4,7 @@ import { NativeAppApi } from '../Messaging/NativeAppApi';
 import { AutoFillCredential } from '../Messaging/Protocol/AutoFillCredential';
 import { useEffect, useState } from 'react';
 import CredentialsListItem from './CredentialsListItem';
+import LoginFieldControls from './LoginFieldControls';
 import NoResultsFoundPopupComponent from './NoResultsFoundPopupComponent';
 import { BackgroundManager } from '../Background/BackgroundManager';
 import { Box, IconButton, CircularProgress, Typography } from '@mui/material';
@@ -241,6 +242,7 @@ function CurrentTabCredentialsComponent({ showToast, initScrollbars }: CurrentTa
             ))
           )}
         </Box>
+        <LoginFieldControls />
       </Box>
       {selectedCredential && (
         <Box

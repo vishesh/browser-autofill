@@ -6,6 +6,7 @@ import browser from 'webextension-polyfill';
 import { GetStatusResponse } from '../Messaging/Protocol/GetStatusResponse';
 import { CredentialsForUrlResponse } from '../Messaging/Protocol/CredentialsForUrlResponse';
 import { SettingsStore } from '../Settings/SettingsStore';
+import { loginFieldKey, readLoginFields } from '../Settings/LoginFields';
 import { CreateEntryResponse } from '../Messaging/Protocol/CreateEntryResponse';
 import { CreateEntryRequest } from '../Messaging/Protocol/CreateEntryRequest';
 import { GetGroupsRequest } from '../Messaging/Protocol/GetGroupsRequest';
@@ -156,7 +157,11 @@ export class BackgroundManager {
 
   public async fillWithCredential(tabId: number, credential: AutoFillCredential, onLoad = false) {
 
-    await browser.tabs.sendMessage(tabId, { credential: credential, onLoadFill: onLoad });
+    // A remembered choice belongs to the main document. Do not broadcast that fill to other frames.
+    const tab = await browser.tabs.get(tabId);
+    const key = await loginFieldKey(tab.url ?? '', tab.incognito);
+    const saved = await readLoginFields(key);
+    await browser.tabs.sendMessage(tabId, { credential, onLoadFill: onLoad }, saved ? { frameId: 0 } : {});
   }
 
   public async openCreateNewDialog(tabId: number) {

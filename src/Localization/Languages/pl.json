@@ -77,6 +77,12 @@
     "tags": "Tagi",
     "notes": "Notatki"
   },
+  "login-fields": {
+    "remember-username": "Zapamiętaj to pole nazwy użytkownika",
+    "remember-password": "Zapamiętaj to pole hasła",
+    "forget": "Zapomnij pola logowania na tej stronie",
+    "error": "Nie udało się zaktualizować pól logowania."
+  },
   "database-list-item": {
     "lock": "Blokada",
     "locked": "Zablokowany",

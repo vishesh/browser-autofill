@@ -77,6 +77,12 @@
     "tags": "Étiquettes",
     "notes": "Notes"
   },
+  "login-fields": {
+    "remember-username": "Mémoriser ce champ d’identifiant",
+    "remember-password": "Mémoriser ce champ de mot de passe",
+    "forget": "Oublier les champs de connexion de cette page",
+    "error": "Impossible de mettre à jour les champs de connexion."
+  },
   "database-list-item": {
     "lock": "Verrouiller",
     "locked": "Verrouillé",

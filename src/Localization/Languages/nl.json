@@ -77,6 +77,12 @@
     "tags": "Tags",
     "notes": "Opmerkingen"
   },
+  "login-fields": {
+    "remember-username": "Dit gebruikersnaamveld onthouden",
+    "remember-password": "Dit wachtwoordveld onthouden",
+    "forget": "Inlogvelden op deze pagina vergeten",
+    "error": "Kon de inlogvelden niet bijwerken."
+  },
   "database-list-item": {
     "lock": "Vergrendel",
     "locked": "Vergrendeld",

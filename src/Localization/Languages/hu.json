@@ -77,6 +77,12 @@
     "tags": "Címkék",
     "notes": "Jegyzetek"
   },
+  "login-fields": {
+    "remember-username": "Felhasználónévmező megjegyzése",
+    "remember-password": "Jelszómező megjegyzése",
+    "forget": "Az oldal bejelentkezési mezőinek elfelejtése",
+    "error": "Nem sikerült frissíteni a bejelentkezési mezőket."
+  },
   "database-list-item": {
     "lock": "Zárol",
     "locked": "Zárolt",

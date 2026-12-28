@@ -381,9 +381,9 @@ export class ContentScriptManager {
         return;
       }
 
-      const usernames = await PageAnalyser.getAllUsernameInputs();
+      const { usernames, passwords } = await PageAnalyser.getLoginInputs();
+      if (focusedElement !== document.activeElement) return;
       const isRecognizedUsernameField = usernames.some(input => input == focusedElement);
-      const passwords = await PageAnalyser.getAllPasswordInputs();
       const isRecognizedPasswordField = passwords.some(input => input == focusedElement);
 
       if (isRecognizedUsernameField || isRecognizedPasswordField) {
@@ -407,8 +407,7 @@ export class ContentScriptManager {
 
       this.currentInlineMenuInputElement = focusedElement;
 
-      const passwords = await PageAnalyser.getAllPasswordInputs();
-      const isLikelyPasswordField = passwords.some(input => input == focusedElement) || focusedElement.type === 'password';
+      const isLikelyPasswordField = focusedElement.type === 'password';
 
       await this.showInlineMenuOnInputElement(focusedElement, isLikelyPasswordField);
     } else {
@@ -469,11 +468,12 @@ export class ContentScriptManager {
     this.removeFocusListener();
 
     const autoFiller = new AutoFiller();
-    const filled = await autoFiller.doIt(credential, inlineFieldInitiator, inlineFieldInitiatorIsPassword, fillMultiple);
-
-    setTimeout(() => {
-      this.addFocusListener();
-    }, 500);
+    let filled: boolean;
+    try {
+      filled = await autoFiller.doIt(credential, inlineFieldInitiator, inlineFieldInitiatorIsPassword, fillMultiple);
+    } finally {
+      setTimeout(() => this.addFocusListener(), 500);
+    }
 
     if (filled) {
       this.iframeManager.remove();

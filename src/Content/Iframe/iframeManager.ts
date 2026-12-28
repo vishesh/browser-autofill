@@ -101,7 +101,7 @@ export class IframeManager {
             break;
           }
           case IframeMessageTypes.backToInlineMiniFieldMenu: {
-            this.initialize(IframeComponentTypes.InlineMiniFieldMenu, this.anchorEl);
+            this.initialize(IframeComponentTypes.InlineMiniFieldMenu, this.anchorEl, this.anchorEl.type === 'password');
             break;
           }
           case IframeMessageTypes.onFillWithCredential: {
