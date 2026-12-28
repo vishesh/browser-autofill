@@ -1,5 +1,6 @@
 import { Box, NativeSelect, Typography } from '@mui/material';
 import React from 'react';
+import browser from 'webextension-polyfill';
 import { useTranslation } from 'react-i18next';
 import SettingsPopupStyleTabPanel from './SettingsPopupStyleTabPanel';
 import SettingsPopupGeneralTabPanel from './SettingsPopupGeneralTabPanel';
@@ -29,7 +30,7 @@ export default function SettingsPopupComponent() {
           ))}
         </NativeSelect>
         <Typography variant="caption" color="text.secondary" title={t('general.version')}>
-          {process.env.VERSION}
+          {browser.runtime.getManifest().version}
         </Typography>
       </Box>
       <Box

@@ -62,7 +62,6 @@ module.exports = {
     }),
     new webpack.DefinePlugin({
       'process.env.NATIVE_HOST_NAME': JSON.stringify(targetBrowser === 'firefox' ? firefoxHost.name : 'com.markmcguill.strongbox'),
-      'process.env.VERSION': JSON.stringify(process.env.npm_package_version),
     }),
     new MiniCssExtractPlugin(),
     new CopyWebpackPlugin({

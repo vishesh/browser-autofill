@@ -6,15 +6,30 @@ Strongbox Browser AutoFill Extension official distributions can be found on the 
 
 ## Firefox fork on macOS
 
-This fork has its own Firefox add-on ID. Strongbox registers its helper for the official add-on, so the fork needs a separate [native messaging manifest](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_manifests) on each Mac. Mozilla signing doesn't install that file.
+Install Firefox and Strongbox in `/Applications` and enable browser integration in Strongbox. Run the installer as your usual macOS user without `sudo`. It registers the Strongbox helper for this fork and opens the signed XPI in Firefox. Confirm the prompt in the Firefox profile you want to use.
 
-Install Strongbox in `/Applications`, enable browser integration, and install the signed Firefox fork. From the repository root, run this once as the macOS user who uses Firefox. You can rerun it safely. No `sudo` or Node.js is needed.
+### Install or update from a signed XPI
+
+Run the same command with a newer signed XPI to update the fork in place. The official add-on has a different ID and stays separate. Local webpack builds and the unsigned CI artifact need [Mozilla signing](https://extensionworkshop.com/documentation/publish/install-self-distributed/) before installation.
 
 ```sh
-./native-messaging/install.sh
+./install-firefox.sh /path/to/signed.xpi
 ```
 
-Open Strongbox and reopen the Firefox toolbar popup. If it still reports that Strongbox isn't running, restart Firefox.
+### Build, sign and install this checkout
+
+For the fork owner, install Node.js and [web-ext](https://extensionworkshop.com/documentation/develop/web-ext-command-reference/), then set `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET` in your environment using [Mozilla API credentials](https://addons.mozilla.org/developers/addon/api/key/). Choose an unused version higher than the installed version.
+
+```sh
+npm ci --legacy-peer-deps
+./install-firefox.sh --sign 1.2.4
+```
+
+`--sign` submits the built extension to Mozilla for unlisted signing. It sets the version only in the build and saves the result as `dist/strongbox-firefox-signed.xpi`. Run `./install-firefox.sh` with no arguments to reopen that package without submitting another build.
+
+### Repair the Strongbox connection
+
+If the signed fork is already installed, run `./native-messaging/install.sh` to register just the [native messaging manifest](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_manifests). Open Strongbox and reopen the Firefox toolbar popup. If it still reports that Strongbox isn't running, restart Firefox.
 
 The script registers Strongbox's `afproxy` helper for this fork's ID only. To revoke access, remove `~/Library/Application Support/Mozilla/NativeMessagingHosts/com.vishesh.strongbox_autofill.json`. Leave Strongbox's own `com.markmcguill.strongbox.json` in place.
 
