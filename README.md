@@ -29,7 +29,7 @@ npm ci --legacy-peer-deps
 
 ### Remember login fields
 
-If Strongbox finds the account but misses an input, focus the password box on the page and open the Strongbox toolbar popup. Under **Matches**, choose **Remember this password field**. Repeat for the username if needed. Use **Forget login fields on this page** to reset both choices.
+If Strongbox finds the account but misses an input, focus the password box on the page and open the Strongbox toolbar popup. Under **Matches**, choose **Remember this password field**. When the page has a single identifiable login password field, you can also choose it without focusing it first. A disabled button explains why Strongbox cannot remember a field. If the page was open before an extension update, reload it first. Repeat for the username if needed. Use **Forget login fields on this page** to reset both choices.
 
 Choices apply to the same HTTPS origin and path, ignoring query strings and fragments. They are stored locally as hashes of page and field identifiers. Field values are never saved by this feature. The controls require a uniquely identifiable, visible input in the main document outside private browsing. Only masked password inputs can be remembered as passwords. If a remembered field disappears or becomes ambiguous, Strongbox skips it.
 

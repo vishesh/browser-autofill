@@ -80,6 +80,11 @@
   "login-fields": {
     "remember-username": "Ricorda questo campo del nome utente",
     "remember-password": "Ricorda questo campo della password",
+    "focus": "Fai clic sul campo della password e riapri Strongbox.",
+    "unsupported": "Strongbox non riesce a identificare il campo in modo univoco.",
+    "missing": "Nessun campo password di accesso visibile nella pagina principale.",
+    "reload": "Ricarica la pagina e riapri Strongbox.",
+    "unavailable": "Richiede una pagina HTTPS al di fuori della navigazione privata.",
     "forget": "Dimentica i campi di accesso di questa pagina",
     "error": "Impossibile aggiornare i campi di accesso."
   },

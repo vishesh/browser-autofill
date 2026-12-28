@@ -80,6 +80,11 @@
   "login-fields": {
     "remember-username": "Dit gebruikersnaamveld onthouden",
     "remember-password": "Dit wachtwoordveld onthouden",
+    "focus": "Klik op het wachtwoordveld en open Strongbox opnieuw.",
+    "unsupported": "Strongbox kan dit veld niet eenduidig herkennen.",
+    "missing": "Geen zichtbaar wachtwoordveld voor aanmelding op de hoofdpagina gevonden.",
+    "reload": "Herlaad de pagina en open Strongbox opnieuw.",
+    "unavailable": "Vereist een HTTPS-pagina buiten de privémodus.",
     "forget": "Inlogvelden op deze pagina vergeten",
     "error": "Kon de inlogvelden niet bijwerken."
   },

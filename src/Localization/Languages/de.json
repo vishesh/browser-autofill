@@ -80,6 +80,11 @@
   "login-fields": {
     "remember-username": "Dieses Benutzernamenfeld merken",
     "remember-password": "Dieses Passwortfeld merken",
+    "focus": "Klicke ins Passwortfeld und öffne Strongbox erneut.",
+    "unsupported": "Strongbox kann dieses Feld nicht eindeutig erkennen.",
+    "missing": "Kein sichtbares Anmeldepasswortfeld auf der Hauptseite gefunden.",
+    "reload": "Lade die Seite neu und öffne Strongbox erneut.",
+    "unavailable": "Erfordert eine HTTPS-Seite außerhalb des privaten Modus.",
     "forget": "Anmeldefelder dieser Seite vergessen",
     "error": "Anmeldefelder konnten nicht aktualisiert werden."
   },

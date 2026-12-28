@@ -1,14 +1,16 @@
 import * as React from 'react';
 import { Box, Button, Typography } from '@mui/material';
+import CheckIcon from '@mui/icons-material/Check';
 import { useTranslation } from 'react-i18next';
 import browser from 'webextension-polyfill';
 import { BackgroundManager } from '../Background/BackgroundManager';
-import { FieldChoice, LoginFields, loginFieldKey, readLoginFields } from '../Settings/LoginFields';
+import { FieldOptions, LoginFields, loginFieldKey, readLoginFields } from '../Settings/LoginFields';
 
 interface PageFields {
-  key: string;
-  choice: FieldChoice | null;
+  key?: string;
+  options?: FieldOptions;
   saved?: LoginFields;
+  hint?: 'reload' | 'unavailable';
 }
 
 export default function LoginFieldControls() {
@@ -18,29 +20,35 @@ export default function LoginFieldControls() {
   const [error, setError] = React.useState(false);
 
   React.useEffect(() => {
-    async function load() {
+    async function load(): Promise<PageFields> {
       const tab = await BackgroundManager.getCurrentTab();
-      if (!tab?.id || !tab.url) return;
+      if (!tab?.id || !tab.url) return { hint: 'unavailable' };
       const key = await loginFieldKey(tab.url, tab.incognito);
-      if (!key) return;
-      const choice = await browser.tabs.sendMessage(tab.id, { type: 'focused-login-field' }, { frameId: 0 });
-      setPage({ key, choice, saved: await readLoginFields(key) });
+      if (!key) return { hint: 'unavailable' };
+      const saved = await readLoginFields(key);
+      // A tab opened before the update may still have the previous content script.
+      const options: FieldOptions | undefined = await browser.tabs
+        .sendMessage(tab.id, { type: 'login-field-options' }, { frameId: 0 })
+        .catch(() => undefined);
+      return { key, saved, options, hint: options ? undefined : 'reload' };
     }
-    // Restricted tabs and pages opened before extension installation have no content script.
-    load().catch(() => setPage(undefined));
+    load()
+      .then(setPage)
+      .catch(() => setPage({ hint: 'reload' }));
   }, []);
 
-  if (!page || (!page.choice && !page.saved)) return null;
-  const { key, choice, saved } = page;
-  const remember = choice && saved?.[choice.role] !== choice.signature;
+  if (!page) return null;
+  const { key, options, saved } = page;
+  const hint = page.hint ?? options?.passwordHint;
 
   async function update(next?: LoginFields) {
+    if (!key) return;
     setBusy(true);
     setError(false);
     try {
       if (next) await browser.storage.local.set({ [key]: next });
       else await browser.storage.local.remove(key);
-      setPage({ key, choice, saved: next });
+      setPage({ ...page, saved: next });
     } catch {
       setError(true);
     } finally {
@@ -48,13 +56,31 @@ export default function LoginFieldControls() {
     }
   }
 
+  function remember(role: keyof LoginFields) {
+    const signature = options?.[role];
+    const selected = !!signature && saved?.[role] === signature;
+    return (
+      <Button
+        disabled={busy || !signature || selected}
+        aria-pressed={selected}
+        sx={{ '&.Mui-disabled': { color: 'text.secondary' } }}
+        startIcon={selected ? <CheckIcon /> : undefined}
+        onClick={() => update({ ...saved, [role]: signature })}
+      >
+        {t(role === 'password' ? 'login-fields.remember-password' : 'login-fields.remember-username')}
+      </Button>
+    );
+  }
+
   return (
     <Box sx={{ borderTop: 1, borderColor: 'divider', px: 1, py: 0.5, display: 'grid', justifyItems: 'start' }}>
-      {remember && (
-        <Button disabled={busy} onClick={() => update({ ...saved, [choice.role]: choice.signature })}>
-          {t(choice.role === 'password' ? 'login-fields.remember-password' : 'login-fields.remember-username')}
-        </Button>
+      {remember('password')}
+      {hint && (
+        <Typography role="status" variant="caption" color="text.secondary" sx={{ px: '5px', maxWidth: '19rem' }}>
+          {t(`login-fields.${hint}`)}
+        </Typography>
       )}
+      {options?.username && remember('username')}
       {saved && (
         <Button disabled={busy} color="inherit" onClick={() => update()}>
           {t('login-fields.forget')}

@@ -2,7 +2,7 @@ import browser from 'webextension-polyfill';
 import './content.css';
 import { ContentScriptManager } from './ContentScriptManager';
 import { Utils } from '../Utils';
-import { focusedFieldChoice } from './RememberedFields';
+import { loginFieldOptions } from './RememberedFields';
 
 const contentScriptManager = new ContentScriptManager();
 
@@ -16,9 +16,34 @@ function afterDOMLoaded() {
   contentScriptManager.onDOMLoaded();
 }
 
-browser.runtime.onMessage.addListener((message) => {
-  if (message.type === 'focused-login-field' && window === window.top) {
-    return focusedFieldChoice();
+// Opening the toolbar can blur the input before the popup asks for it.
+let recentInput: HTMLInputElement | undefined;
+let forgetInput: number | undefined;
+if (window === window.top) {
+  document.addEventListener(
+    'blur',
+    event => {
+      recentInput = event.target instanceof HTMLInputElement ? event.target : undefined;
+      window.clearTimeout(forgetInput);
+      if (recentInput)
+        forgetInput = window.setTimeout(() => {
+          recentInput = undefined;
+        }, 5000);
+    },
+    true,
+  );
+  document.addEventListener(
+    'focus',
+    () => {
+      recentInput = undefined;
+    },
+    true,
+  );
+}
+
+browser.runtime.onMessage.addListener(message => {
+  if (message.type === 'login-field-options' && window === window.top) {
+    return loginFieldOptions(recentInput);
   }
   if (message.credential) {
     contentScriptManager.autoFillWithCredential(message.credential, message.onLoadFill, null, false, true);

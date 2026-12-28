@@ -80,6 +80,11 @@
   "login-fields": {
     "remember-username": "Mémoriser ce champ d’identifiant",
     "remember-password": "Mémoriser ce champ de mot de passe",
+    "focus": "Cliquez dans le champ du mot de passe et rouvrez Strongbox.",
+    "unsupported": "Strongbox ne peut pas identifier ce champ avec certitude.",
+    "missing": "Aucun champ de mot de passe de connexion visible sur la page principale.",
+    "reload": "Actualisez la page et rouvrez Strongbox.",
+    "unavailable": "Nécessite une page HTTPS hors navigation privée.",
     "forget": "Oublier les champs de connexion de cette page",
     "error": "Impossible de mettre à jour les champs de connexion."
   },

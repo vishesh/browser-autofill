@@ -80,6 +80,11 @@
   "login-fields": {
     "remember-username": "Lembrar deste campo de usuário",
     "remember-password": "Lembrar deste campo de senha",
+    "focus": "Clique no campo de senha e abra o Strongbox novamente.",
+    "unsupported": "O Strongbox não consegue identificar este campo de forma única.",
+    "missing": "Nenhum campo de senha de login visível na página principal.",
+    "reload": "Recarregue a página e abra o Strongbox novamente.",
+    "unavailable": "Requer uma página HTTPS fora da navegação privada.",
     "forget": "Esquecer os campos de login desta página",
     "error": "Não foi possível atualizar os campos de login."
   },

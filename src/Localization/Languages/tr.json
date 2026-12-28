@@ -80,6 +80,11 @@
   "login-fields": {
     "remember-username": "Bu kullanıcı adı alanını hatırla",
     "remember-password": "Bu parola alanını hatırla",
+    "focus": "Parola alanına tıklayın ve Strongbox’ı yeniden açın.",
+    "unsupported": "Strongbox bu alanı ayırt edemiyor.",
+    "missing": "Ana sayfada görünür bir giriş parolası alanı bulunamadı.",
+    "reload": "Sayfayı yenileyip Strongbox’ı yeniden açın.",
+    "unavailable": "Gizli gezinme dışında bir HTTPS sayfası gerektirir.",
     "forget": "Bu sayfadaki giriş alanlarını unut",
     "error": "Giriş alanları güncellenemedi."
   },

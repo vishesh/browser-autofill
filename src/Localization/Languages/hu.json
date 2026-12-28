@@ -80,6 +80,11 @@
   "login-fields": {
     "remember-username": "Felhasználónévmező megjegyzése",
     "remember-password": "Jelszómező megjegyzése",
+    "focus": "Kattintson a jelszómezőre, majd nyissa meg újra a Strongboxot.",
+    "unsupported": "A Strongbox nem tudja egyértelműen azonosítani ezt a mezőt.",
+    "missing": "A főoldalon nincs látható bejelentkezési jelszómező.",
+    "reload": "Töltse újra az oldalt, majd nyissa meg újra a Strongboxot.",
+    "unavailable": "HTTPS-oldal szükséges, privát böngészésen kívül.",
     "forget": "Az oldal bejelentkezési mezőinek elfelejtése",
     "error": "Nem sikerült frissíteni a bejelentkezési mezőket."
   },

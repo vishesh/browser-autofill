@@ -80,6 +80,11 @@
   "login-fields": {
     "remember-username": "Kom ihåg detta användarnamnsfält",
     "remember-password": "Kom ihåg detta lösenordsfält",
+    "focus": "Klicka i lösenordsfältet och öppna Strongbox igen.",
+    "unsupported": "Strongbox kan inte identifiera fältet entydigt.",
+    "missing": "Inget synligt lösenordsfält för inloggning hittades på huvudsidan.",
+    "reload": "Ladda om sidan och öppna Strongbox igen.",
+    "unavailable": "Kräver en HTTPS-sida utanför privat surfning.",
     "forget": "Glöm inloggningsfälten på den här sidan",
     "error": "Det gick inte att uppdatera inloggningsfälten."
   },

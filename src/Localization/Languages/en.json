@@ -80,6 +80,11 @@
   "login-fields": {
     "remember-username": "Remember this username field",
     "remember-password": "Remember this password field",
+    "focus": "Click the password field, then reopen Strongbox.",
+    "unsupported": "Strongbox can’t uniquely identify this field.",
+    "missing": "No visible login password field found on the main page.",
+    "reload": "Reload the page, then reopen Strongbox.",
+    "unavailable": "Requires an HTTPS page outside private browsing.",
     "forget": "Forget login fields on this page",
     "error": "Could not update login fields."
   },

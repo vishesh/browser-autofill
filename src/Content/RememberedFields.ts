@@ -1,4 +1,4 @@
-import { FieldChoice, fingerprint, LoginFields } from '../Settings/LoginFields';
+import { FieldOptions, fingerprint, LoginFields } from '../Settings/LoginFields';
 
 export function fieldRole(input: HTMLInputElement): keyof LoginFields | undefined {
   if (input.autocomplete.split(/\s+/).some(token => token === 'new-password' || token === 'one-time-code' || token.startsWith('cc-'))) {
@@ -38,14 +38,27 @@ async function choices() {
   );
 }
 
-export async function focusedFieldChoice(): Promise<FieldChoice | null> {
-  const input = document.activeElement;
-  if (!(input instanceof HTMLInputElement)) return null;
+export async function loginFieldOptions(recentInput?: HTMLInputElement): Promise<FieldOptions> {
+  const active = document.activeElement;
+  const focused = active === document.body && recentInput?.isConnected ? recentInput : active;
   const candidates = await choices();
-  const choice = candidates.find(item => item.input === input);
-  if (!choice || (!choice.input.name && !choice.input.id && !/\b(username|current-password)\b/.test(choice.input.autocomplete))) return null;
-  if (candidates.filter(item => item.signature === choice.signature).length !== 1) return null;
-  return { role: choice.role, signature: choice.signature };
+  const passwords = candidates.filter(item => item.role === 'password');
+  const focusedPassword = focused instanceof HTMLInputElement && focused.type === 'password';
+  const password = focusedPassword ? passwords.find(item => item.input === focused) : passwords.length === 1 ? passwords[0] : undefined;
+  const username = candidates.find(item => item.role === 'username' && item.input === focused);
+
+  function identifiable(item: (typeof candidates)[number]) {
+    const { input, signature } = item;
+    if (!input.name && !input.id && !/\b(username|current-password)\b/.test(input.autocomplete)) return false;
+    return candidates.filter(other => other.signature === signature).length === 1;
+  }
+
+  const options: FieldOptions = {};
+  if (username && identifiable(username)) options.username = username.signature;
+  if (password && identifiable(password)) options.password = password.signature;
+  else if (password) options.passwordHint = 'unsupported';
+  else options.passwordHint = passwords.length ? 'focus' : 'missing';
+  return options;
 }
 
 export async function resolveLoginFields(fields: LoginFields, isUsername: (input: HTMLInputElement) => boolean) {
