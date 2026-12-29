@@ -8,6 +8,12 @@ Strongbox Browser AutoFill Extension official distributions can be found on the 
 
 Install Firefox and Strongbox in `/Applications` and enable browser integration in Strongbox. Run the installer as your usual macOS user without `sudo`. It registers the Strongbox helper for this fork and opens the signed XPI in Firefox. Confirm the prompt in the Firefox profile you want to use.
 
+### Test a local Firefox build
+
+Run `npm run build:firefox` after installing dependencies with `npm ci --legacy-peer-deps`. In Firefox, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `dist/firefox/manifest.json`.
+
+After rebuilding, click **Reload** beside the extension and refresh the login page. If you loaded an XPI instead, Firefox reloads that archive, so rebuild the archive too. Temporary installs last until Firefox restarts.
+
 ### Install or update from a signed XPI
 
 Run the same command with a newer signed XPI to update the fork in place. The official add-on has a different ID and stays separate. Local webpack builds and the unsigned CI artifact need [Mozilla signing](https://extensionworkshop.com/documentation/publish/install-self-distributed/) before installation.
@@ -22,14 +28,17 @@ For the fork owner, install Node.js and [web-ext](https://extensionworkshop.com/
 
 ```sh
 npm ci --legacy-peer-deps
-./install-firefox.sh --sign 1.2.4
+# Replace 1.2.7 with your next unused version.
+./install-firefox.sh --sign 1.2.7
 ```
 
 `--sign` submits the built extension to Mozilla for unlisted signing. It sets the version only in the build and saves the result as `dist/strongbox-firefox-signed.xpi`. Run `./install-firefox.sh` with no arguments to reopen that package without submitting another build.
 
 ### Remember login fields
 
-If Strongbox finds the account but misses an input, focus the password box on the page and open the Strongbox toolbar popup. Under **Matches**, choose **Remember this password field**. When the page has a single identifiable login password field, you can also choose it without focusing it first. A disabled button explains why Strongbox cannot remember a field. If the page was open before an extension update, reload it first. Repeat for the username if needed. Use **Forget login fields on this page** to reset both choices.
+If Strongbox finds the account but misses an input, open the password step on the website. Click the password box, open the Strongbox toolbar popup, and choose **Matches** → **Remember this password field**. If there’s only one identifiable password field, you can skip clicking it first.
+
+Repeat for the username if needed. If a button is disabled, the popup explains why. Use **Forget login fields on this page** to reset both choices.
 
 Choices apply to the same HTTPS origin and path, ignoring query strings and fragments. They are stored locally as hashes of page and field identifiers. Field values are never saved by this feature. The controls require a uniquely identifiable, visible input outside private browsing. The popup checks the page, open shadow roots, and same-origin frames. For a sign-in form hosted on another origin, open that provider’s sign-in page directly. Only masked password inputs can be remembered as passwords. If a remembered field disappears or becomes ambiguous, Strongbox skips it.
 
