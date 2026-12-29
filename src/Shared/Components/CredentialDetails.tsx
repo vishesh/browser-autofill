@@ -170,10 +170,10 @@ function CredentialDetails(props: Props) {
               >
                 {loadingIcon ? (
                   <Box display="block" sx={{ height: 32, mr: '8px' }}>
-                    <CircularProgress style={{ color: 'gray' }} size={20} />
+                    <CircularProgress color="inherit" size={20} />
                   </Box>
                 ) : icon ? (
-                  <Box component="img" display="block" sx={{ height: 24, filter: 'grayscale(1)', marginRight: '8px' }} alt="Icon" src={icon} />
+                  <Box component="img" display="block" sx={{ height: 24, marginRight: '8px' }} alt="Icon" src={icon} />
                 ) : (
                   <Box display="block" sx={{ height: 32, mr: '8px' }}>
                     <Badge />
@@ -313,7 +313,7 @@ function CredentialDetails(props: Props) {
             </Typography>
             <Box sx={{ textAlign: 'left', p: 2 }}>
               {credential.tags.map((tag: string) => (
-                <Chip key={tag} sx={{ m: 1, borderRadius: '5px' }} label={tag} color="primary" />
+                <Chip key={tag} sx={{ m: 1 }} label={tag} color="primary" />
               ))}
             </Box>
           </Box>

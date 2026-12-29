@@ -145,9 +145,9 @@ export default function PopupComponent() {
                 gap: '4px',
                 borderTop: '1px solid',
                 borderColor: 'divider',
-                bgcolor: 'action.hover',
-                '& .MuiBottomNavigationAction-root': { minWidth: 0, borderRadius: '5px', py: '3px' },
-                '& .MuiBottomNavigationAction-root.Mui-selected': { bgcolor: 'background.paper', boxShadow: 1 },
+                bgcolor: 'background.paper',
+                '& .MuiBottomNavigationAction-root': { minWidth: 0, borderRadius: 1, py: '3px', '&:hover': { bgcolor: 'action.hover' } },
+                '& .MuiBottomNavigationAction-root.Mui-selected': { bgcolor: 'action.hover' },
                 '& .MuiBottomNavigationAction-label.Mui-selected': { fontSize: '0.75rem' },
               }}
               showLabels
@@ -164,7 +164,7 @@ export default function PopupComponent() {
                   label={unlockedCount === 0 ? '' : sizeHandler.getPopupTabTitle(t('current-tab-credentials.title'))}
                   icon={
                     <Tooltip title={sizeHandler.getPopupTabTitle(t('current-tab-credentials.title'), true)} placement="top" arrow>
-                      <DomainVerification color={selectedTab == Tabs.Credentials ? 'primary' : 'disabled'} />
+                      <DomainVerification color={selectedTab == Tabs.Credentials ? 'primary' : 'action'} />
                     </Tooltip>
                   }
                 />
@@ -174,7 +174,7 @@ export default function PopupComponent() {
                   label={sizeHandler.getPopupTabTitle(t('databases-list-popup-component.title'))}
                 icon={
                   <Tooltip title={sizeHandler.getPopupTabTitle(t('databases-list-popup-component.title'), true)} placement="top" arrow>
-                    <Storage color={selectedTab == Tabs.Databases ? 'primary' : 'disabled'} />
+                    <Storage color={selectedTab == Tabs.Databases ? 'primary' : 'action'} />
                   </Tooltip>
                 }
               />
@@ -184,7 +184,7 @@ export default function PopupComponent() {
                   label={sizeHandler.getPopupTabTitle(t('settings-popup-component.title'))}
                 icon={
                   <Tooltip title={sizeHandler.getPopupTabTitle(t('settings-popup-component.title'), true)} placement="top" arrow>
-                    <Settings color={selectedTab == Tabs.Settings ? 'primary' : 'disabled'} />
+                    <Settings color={selectedTab == Tabs.Settings ? 'primary' : 'action'} />
                   </Tooltip>
                 }
               />

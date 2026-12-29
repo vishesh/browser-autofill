@@ -100,11 +100,18 @@ export function CustomStyleProvider({ children }: ThemeProviderProps) {
   const getCustomStyle = (): ThemeOptions => ({
     palette: {
       mode: isDark ? 'dark' : 'light',
-      primary: { main: isDark ? '#dadade' : '#49494e' },
-      secondary: { main: isDark ? '#bcbcc2' : '#5d5d63' },
-      background: { default: isDark ? '#242426' : '#f6f6f7', paper: isDark ? '#2d2d30' : '#fdfdfd' },
+      primary: { main: isDark ? '#80ebff' : '#0060df' },
+      secondary: { main: isDark ? '#dbdbe3' : '#52525e' },
+      background: { default: isDark ? '#393943' : '#f9f9fb', paper: isDark ? '#42414d' : '#ffffff' },
+      text: { primary: isDark ? '#fbfbfe' : '#15141a', secondary: isDark ? '#d6d6de' : '#52525e' },
+      divider: isDark ? 'rgba(251, 251, 254, 0.22)' : 'rgba(21, 20, 26, 0.18)',
+      action: {
+        active: isDark ? '#f5f5fa' : '#2b2a33',
+        hover: isDark ? 'rgba(251, 251, 254, 0.13)' : 'rgba(21, 20, 26, 0.08)',
+        focus: isDark ? 'rgba(251, 251, 254, 0.16)' : 'rgba(21, 20, 26, 0.10)',
+      },
     },
-    shape: { borderRadius: 6 },
+    shape: { borderRadius: 3 },
     spacing,
     typography: {
       fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
@@ -114,14 +121,27 @@ export function CustomStyleProvider({ children }: ThemeProviderProps) {
     },
     components: {
       MuiButton: { defaultProps: { disableElevation: true, size: 'small' } },
-      MuiIconButton: { defaultProps: { size: 'small' } },
+      MuiIconButton: {
+        defaultProps: { size: 'small' },
+        styleOverrides: { root: ({ theme }) => ({ borderRadius: theme.shape.borderRadius }) },
+      },
       MuiTextField: { defaultProps: { size: 'small' } },
       MuiMenuItem: { defaultProps: { dense: true } },
       MuiList: { defaultProps: { dense: true } },
       MuiPaper: { styleOverrides: { root: { backgroundImage: 'none' } } },
       MuiTab: { styleOverrides: { root: { minHeight: 34, alignItems: 'flex-start', textTransform: 'none', letterSpacing: 'normal' } } },
-      MuiChip: { defaultProps: { size: 'small', variant: 'outlined' } },
-      MuiButtonBase: { styleOverrides: { root: { '&.Mui-focusVisible': { outline: '2px solid currentColor', outlineOffset: -2 } } } },
+      MuiChip: {
+        defaultProps: { size: 'small', variant: 'outlined' },
+        styleOverrides: { root: ({ theme }) => ({ borderRadius: theme.shape.borderRadius }) },
+      },
+      MuiButtonBase: {
+        defaultProps: { disableRipple: true },
+        styleOverrides: {
+          root: ({ theme }) => ({
+            '&.Mui-focusVisible': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: -2 },
+          }),
+        },
+      },
     },
   });
 

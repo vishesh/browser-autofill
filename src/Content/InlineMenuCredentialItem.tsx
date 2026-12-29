@@ -1,7 +1,7 @@
 import * as React from 'react';
 import MenuItem from '@mui/material/MenuItem';
 import { AutoFillCredential } from '../Messaging/Protocol/AutoFillCredential';
-import { Badge, MoreHoriz } from '@mui/icons-material';
+import { VpnKeyOutlined, MoreHoriz } from '@mui/icons-material';
 import { Box, Button, CircularProgress, IconButton, Menu, Tooltip, Typography } from '@mui/material';
 import { GetIconResponse } from '../Messaging/Protocol/GetIconResponse';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
@@ -107,10 +107,10 @@ export function InlineMenuCredentialItem(props: InlineMenuCredentialItemProps): 
       onClick={() => {
         handleCredentialClick(credential);
       }}
-      sx={{ minHeight: 0, mx: '3px', my: '2px', borderRadius: '6px', p: `4px ${sizeHandler.getInlineMenuMarginRight(settings)} 4px 6px` }}
+      sx={{ p: `2px ${sizeHandler.getInlineMenuMarginRight(settings)} 2px 6px` }}
     >
       <Box sx={{ display: 'flex', gap: '0px', flexDirection: 'row', alignItems: 'center', minWidth: 0, flexGrow: 1 }}>
-        <Box sx={{ width: 20, flexShrink: 0, display: 'grid', placeItems: 'center' }}>
+        <Box sx={{ width: 16, flexShrink: 0, display: 'grid', placeItems: 'center' }}>
           {loadingIcon ? (
             <Box
               display="block"
@@ -118,17 +118,17 @@ export function InlineMenuCredentialItem(props: InlineMenuCredentialItemProps): 
                 lineHeight: 0,
               }}
             >
-              <CircularProgress style={{ color: 'gray' }} size={20} />
+              <CircularProgress color="inherit" size={16} />
             </Box>
           ) : icon ? (
             <Box
               component="img"
               display="block"
               sx={{
-                height: 20,
-                width: 20,
-                filter: 'grayscale(1)',
-                borderRadius: '5px',
+                height: 16,
+                width: 16,
+                objectFit: 'contain',
+                borderRadius: '2px',
               }}
               alt="Icon"
               src={icon}
@@ -140,7 +140,7 @@ export function InlineMenuCredentialItem(props: InlineMenuCredentialItemProps): 
                 lineHeight: 0,
               }}
             >
-              <Badge sx={{ fontSize: 18, color: 'text.secondary' }} />
+              <VpnKeyOutlined color="primary" sx={{ fontSize: 16 }} />
             </Box>
           )}
         </Box>
@@ -151,7 +151,7 @@ export function InlineMenuCredentialItem(props: InlineMenuCredentialItemProps): 
             flexDirection: 'column',
             flexGrow: 1,
             minWidth: 0,
-            ml: '7px',
+            ml: '6px',
           }}
         >
           <Box
@@ -170,14 +170,12 @@ export function InlineMenuCredentialItem(props: InlineMenuCredentialItemProps): 
                 textAlign: 'left',
                 overflow: 'hidden',
                 whiteSpace: 'nowrap',
-                mr: !settings.hideCredentialDetailsOnInlineMenu ? 0 : 2,
+                mr: '6px',
                 textOverflow: 'ellipsis',
-                fontWeight: 550,
                 lineHeight: 1.25,
-                fontSize: theme => theme.typography.pxToRem(13),
               }}
               title={[credential.title, credential.databaseName].filter(Boolean).join(' · ')}
-              variant="body1"
+              variant="body2"
             >
               {credential.username || credential.title}
             </Typography>

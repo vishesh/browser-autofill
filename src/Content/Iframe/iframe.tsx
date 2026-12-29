@@ -33,10 +33,12 @@ document.head.appendChild(emotionRoot);
 const cache = createCache({ key: 'css', prepend: true, container: emotionRoot });
 
 
-function StyleWrapper({ children }: { children: React.ReactNode }) {
-  const { getCustomStyle } = useCustomStyle();
-
-  const theme = createTheme(getCustomStyle());
+function StyleWrapper({ children, inlineMenu }: { children: React.ReactNode; inlineMenu: boolean }) {
+  const { getCustomStyle, sizeHandler } = useCustomStyle();
+  const theme = createTheme(
+    getCustomStyle(),
+    inlineMenu ? { typography: { body2: { fontSize: sizeHandler.getInlineMenuFontSize() } } } : {}
+  );
 
   return (
     <CacheProvider value={cache}>
@@ -55,7 +57,7 @@ async function render(iframeComponentType: IframeComponentTypes, data: MainPageI
   root.render(
     <I18nextProvider i18n={i18next}>
       <CustomStyleProvider>
-        <StyleWrapper>{component}</StyleWrapper>
+        <StyleWrapper inlineMenu={iframeComponentType === IframeComponentTypes.InlineMiniFieldMenu}>{component}</StyleWrapper>
       </CustomStyleProvider>
     </I18nextProvider>
   );

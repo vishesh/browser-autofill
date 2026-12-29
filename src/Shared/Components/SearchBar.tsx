@@ -55,13 +55,13 @@ export default function SearchBar(props: SearchBarProps) {
     <Box sx={{
       display: 'flex', flex: 1, minWidth: 0, alignItems: 'center', gap: '6px',
       mx: '5px', my: '3px', px: '7px', minHeight: 28, bgcolor: 'action.hover',
-      color: 'text.secondary', borderRadius: '6px',
-      '&:focus-within': { outline: '1px solid currentColor' },
+      color: 'action.active', borderRadius: 1,
+      '&:focus-within': { outline: '1px solid', outlineColor: 'primary.main' },
     }}>
       <SearchIcon sx={{ fontSize: 16 }} />
       <InputBase
         placeholder={t('search-bar.place-holder')}
-        sx={{ flex: 1, minWidth: 0, '& input': { py: '3px' } }}
+        sx={{ flex: 1, minWidth: 0, typography: 'body2', '& input': { py: '3px' }, '& input::placeholder': { color: 'text.secondary', opacity: 1 } }}
         inputProps={{ 'aria-label': t('general.search') }}
         onChange={handleSearchChange}
         value={searchText}

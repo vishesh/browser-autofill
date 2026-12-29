@@ -2,7 +2,7 @@ import * as React from 'react';
 import Typography from '@mui/material/Typography';
 import { AutoFillCredential } from '../Messaging/Protocol/AutoFillCredential';
 import Box from '@mui/system/Box';
-import { Badge } from '@mui/icons-material';
+import { VpnKeyOutlined } from '@mui/icons-material';
 import { IconButton } from '@mui/material';
 import { NativeAppApi } from '../Messaging/NativeAppApi';
 import { useTranslation } from 'react-i18next';
@@ -60,7 +60,9 @@ export default function CredentialsListItem({ credential, onClick, showActions }
         alignItems: 'center',
         gap: '2px',
         px: '5px',
-        minHeight: 30,
+        minHeight: 32,
+        mx: '4px',
+        borderRadius: '2px',
         '&:hover, &:focus-within': { bgcolor: 'action.hover' },
         '& svg': { fontSize: 16 },
       }}
@@ -86,9 +88,9 @@ export default function CredentialsListItem({ credential, onClick, showActions }
         }}
       >
         {icon ? (
-          <Box component="img" src={icon} alt="" sx={{ width: 18, height: 18, objectFit: 'contain', filter: 'grayscale(1)' }} />
+          <Box component="img" src={icon} alt="" sx={{ width: 18, height: 18, objectFit: 'contain', borderRadius: '2px' }} />
         ) : (
-          <Badge color="action" />
+          <VpnKeyOutlined color="primary" />
         )}
         <Typography component="span" noWrap variant="body2">
           {credential.username || credential.title}

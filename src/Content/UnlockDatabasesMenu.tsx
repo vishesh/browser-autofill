@@ -31,7 +31,7 @@ export default function UnlockDatabasesMenu(props: UnlockDatabasesMenuProps) {
       {props.unlockableDatabases.map(database => (
         <MenuItem dense onClick={() => props.handleUnlockDatabase(database.uuid)} key={database.uuid}>
           <Box sx={{ display: 'flex', gap: '12px', alignItems: 'center', pt: '5px', pb: '5px' }}>
-            {props.pendingUnlockDatabases.has(database.uuid) && <CircularProgress style={{ color: 'gray' }} size={20} />}
+            {props.pendingUnlockDatabases.has(database.uuid) && <CircularProgress color="inherit" size={20} />}
             <>
               {database.nickName}
             </>

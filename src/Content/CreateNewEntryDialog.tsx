@@ -344,7 +344,7 @@ export default function CreateNewEntryDialog(props: CreateNewEntryDialogProps) {
       open={open}
       disablePortal
       PaperProps={{
-        style: { borderRadius: 10, zIndex: 2147483640 },
+        style: { borderRadius: 4, zIndex: 2147483640 },
       }}
       sx={{ p: '3px' }}
       fullWidth
@@ -365,7 +365,7 @@ export default function CreateNewEntryDialog(props: CreateNewEntryDialogProps) {
       <DialogTitle align="center" sx={{ pb: 1 }}>
         <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}>
           <Box
-            component="img" style={{ filter: 'grayscale(1)' }}
+            component="img"
             sx={{
               height: 24,
               width: 24,
@@ -406,7 +406,7 @@ export default function CreateNewEntryDialog(props: CreateNewEntryDialogProps) {
               <Box sx={{ display: 'flex', flexDirection: 'row', gap: '8px', alignItems: 'center' }}>
                 {props.favIconUrl && includeFavIconForNewEntries() ? (
                   <Box
-                    component="img" style={{ filter: 'grayscale(1)' }}
+                    component="img"
                     id="create-new-entry-icon"
                     sx={{
                       height: 32,
@@ -520,7 +520,7 @@ export default function CreateNewEntryDialog(props: CreateNewEntryDialogProps) {
             </Box>
           </Box>
           <Accordion
-            sx={{ borderRadius: '5px' }}
+            sx={{ borderRadius: 1 }}
             expanded={saveInExpanded}
             onChange={(e, newExpanded) => {
               setSaveInExpanded(newExpanded || !hasSelectedValidUnlockedDatabase());

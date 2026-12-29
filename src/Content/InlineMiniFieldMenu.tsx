@@ -298,9 +298,11 @@ export default function InlineMiniFieldMenu(props: InlineMiniFieldMenuProps) {
       sx={{
         display: 'inline-block',
         width: 'max-content',
-        maxWidth: '24rem',
-        minWidth: showSearchBar ? '13rem' : '7rem',
-        borderRadius: '8px',
+        maxWidth: showLargeTextView ? '24rem' : '17rem',
+        minWidth: showSearchBar ? '11rem' : '8.5rem',
+        borderRadius: '4px',
+        overflow: 'hidden',
+        boxShadow: '0 2px 5px rgba(0, 0, 0, 0.18)',
         border: '1px solid',
         borderColor: 'divider',
         bgcolor: 'background.paper',
@@ -380,7 +382,9 @@ export default function InlineMiniFieldMenu(props: InlineMiniFieldMenuProps) {
               autoFocusItem={false}
               disabledItemsFocusable={true}
               sx={{
-                py: 0,
+                py: '3px',
+                '& .MuiMenuItem-root': { mx: '3px', my: '1px', borderRadius: '2px', minHeight: 28 },
+                '& .Mui-disabled': { whiteSpace: 'normal' },
                 ...(!props.unlockedDatabaseAvailable && {
                   maxHeight: `max(40px, ${sizeHandler.getInlineMenuHeight(props.inlineMenuTruncatedHeight)})`,
                   overflowY: 'auto',
@@ -393,7 +397,7 @@ export default function InlineMiniFieldMenu(props: InlineMiniFieldMenuProps) {
                     key={database.uuid}
                     disabled={pendingUnlockDatabases.size > 0}
                     onClick={() => handleUnlockDatabase(database.uuid)}
-                    sx={{ gap: '8px', mx: '3px', my: '2px', px: '8px', borderRadius: '6px' }}
+                    sx={{ gap: '6px', px: '6px' }}
                   >
                     {pendingUnlockDatabases.has(database.uuid) ? (
                       <CircularProgress color="inherit" size={16} />
@@ -425,7 +429,7 @@ export default function InlineMiniFieldMenu(props: InlineMiniFieldMenuProps) {
                       {/* Virtual rows are absolutely positioned and cannot contribute intrinsic width. */}
                       <Box
                         aria-hidden
-                        sx={{ display: 'grid', height: 0, overflow: 'hidden', visibility: 'hidden', typography: 'body2', fontWeight: 550 }}
+                        sx={{ display: 'grid', height: 0, overflow: 'hidden', visibility: 'hidden', typography: 'body2' }}
                       >
                         {credentials.map((entry) => (
                           <span
@@ -458,7 +462,7 @@ export default function InlineMiniFieldMenu(props: InlineMiniFieldMenuProps) {
                 <div style={{ textAlign: 'center', paddingTop: '10px', paddingBottom: '10px' }}>
                   <CircularProgress size="1rem" />
                   <Box>
-                    <Typography color="text.secondary" variant="body1" sx={{ textAlign: 'center' }}>
+                    <Typography color="text.secondary" variant="body2" sx={{ textAlign: 'center' }}>
                       {searching ? t('general.searching') : t('general.loading')}
                     </Typography>
                   </Box>
@@ -507,19 +511,18 @@ export default function InlineMiniFieldMenu(props: InlineMiniFieldMenuProps) {
 
           {(!showSearchBar || (showSearchBar && showLargeTextView)) && (
             <Box>
-              <Divider />
+              <Divider sx={{ mx: '6px' }} />
 
               <Box
                 sx={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '2px',
-                  px: '5px',
+                  px: '4px',
                   py: '2px',
-                  color: 'text.secondary',
-                  '& .MuiIconButton-root': { width: 24, height: 24, p: 0, color: 'inherit', borderRadius: '5px' },
+                  color: 'action.active',
+                  '& .MuiIconButton-root': { width: 24, height: 24, p: 0 },
                   '& .MuiSvgIcon-root': { fontSize: 16 },
-                  '& .Mui-focusVisible': { outline: '1px solid currentColor', outlineOffset: '-2px' },
                 }}
               >
                 {showLargeTextView ? (
@@ -541,7 +544,7 @@ export default function InlineMiniFieldMenu(props: InlineMiniFieldMenuProps) {
                     {props.unlockedDatabaseAvailable && props.unlockableDatabases.length !== 0 && (
                       <Button
                         color="inherit"
-                        sx={{ height: 24, minWidth: 0, gap: '4px', py: 0, whiteSpace: 'nowrap' }}
+                        sx={{ height: 24, minWidth: 0, gap: '4px', py: 0, fontSize: sizeHandler.getInlineMenuFontSize(), whiteSpace: 'nowrap' }}
                         onClick={handleOpenUnlockDatabasesMenu}
                       >
                         {pendingUnlockDatabases.size ? <CircularProgress color="inherit" size={14} /> : <LockOpenIcon />}
