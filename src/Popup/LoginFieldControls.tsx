@@ -20,6 +20,8 @@ export default function LoginFieldControls() {
   const [error, setError] = React.useState(false);
 
   React.useEffect(() => {
+    let cancelled = false;
+    let retry: number | undefined;
     async function load(): Promise<PageFields> {
       const tab = await BackgroundManager.getCurrentTab();
       if (!tab?.id || !tab.url) return { hint: 'unavailable' };
@@ -32,9 +34,20 @@ export default function LoginFieldControls() {
         .catch(() => undefined);
       return { key, saved, options, hint: options ? undefined : 'reload' };
     }
-    load()
-      .then(setPage)
-      .catch(() => setPage({ hint: 'reload' }));
+    // Sign-in dialogs sometimes mount their inputs after the popup opens.
+    async function refresh(attempt: number) {
+      const result = await load().catch(() => ({ hint: 'reload' } as PageFields));
+      if (cancelled) return;
+      setPage(result);
+      if (result.options?.passwordHint === 'missing' && attempt < 3) {
+        retry = window.setTimeout(() => refresh(attempt + 1), 400 * (attempt + 1));
+      }
+    }
+    void refresh(0);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(retry);
+    };
   }, []);
 
   if (!page) return null;

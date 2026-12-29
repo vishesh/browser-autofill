@@ -3,7 +3,7 @@ import browser from 'webextension-polyfill';
 export type LoginFields = Partial<Record<'username' | 'password', string>>;
 
 export interface FieldOptions extends LoginFields {
-  passwordHint?: 'focus' | 'unsupported' | 'missing';
+  passwordHint?: 'focus' | 'unsupported' | 'missing' | 'embedded';
 }
 
 // Keep URLs and page-provided identifiers out of extension storage.

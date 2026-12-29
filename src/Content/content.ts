@@ -23,7 +23,8 @@ if (window === window.top) {
   document.addEventListener(
     'blur',
     event => {
-      recentInput = event.target instanceof HTMLInputElement ? event.target : undefined;
+      const input = event.composedPath()[0];
+      recentInput = input instanceof HTMLInputElement ? input : undefined;
       window.clearTimeout(forgetInput);
       if (recentInput)
         forgetInput = window.setTimeout(() => {
